@@ -35,7 +35,11 @@ github: { repo, url, language, stars, description, createdAt, pushedAt }
 - If a repo backing a project has vanished or been renamed, flag it in the report —
   do not delete or rename the project entry.
 - New repos with no project entry: list them in the report as candidates for
-  `/draft-project`; do not add entries yourself.
+  `/draft-project`; do not add entries yourself. Skip software-only and hackathon
+  repos other than Navless: the author removed them (2026-12-15) as off-focus for
+  a mechanical-engineering portfolio (AsideAI, Atrium, NightShift, RollAway,
+  Antibody, Recco, ScopeLock, IntentGuard, 2ndCurrent, Engineering-Portfolio,
+  and the `bryanph4m` profile repo).
 
 ## 3. Resume drift check
 
