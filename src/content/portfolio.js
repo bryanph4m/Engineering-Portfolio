@@ -93,26 +93,21 @@ export const profile = {
   // `section` cross-links the org in the simple mode's About article.
   roles: [
     { lead: 'Mechanical Engineering Student @ ', emphasis: 'UCLA', circled: true },
-    // REVIEW: RESOLVED — the "Aria AI" role a previous /sync-content flagged here
-    // is no longer in this array, and every role below is résumé-backed. This
-    // comment can be deleted. (re-checked by /sync-content)
+    // REVIEW: the three roles below are the résumé's top three Experience entries
+    // (re-read 2026-12-15). The desk's index card fits four roles; a fifth lands
+    // on the motto. So Mission Launch Rocketry ("President & Project Lead",
+    // Aug 2025 – Aug 2026), the oldest, came off the card. It still has its own
+    // project entry and Experience line. To bring it back, swap it for one of these:
+    //   { lead: 'President & Project Lead, ', emphasis: 'Mission Launch Rocketry', section: 'projects' },
+    // (reconciled by /sync-content)
+    { lead: 'Chassis Subteam Engineer, ', emphasis: 'Bruin Formula Racing', section: 'resume' },
+    { lead: 'Undergraduate Student Researcher, ', emphasis: 'Warlaumont Lab', section: 'research' },
     { lead: 'Design & Manufacturing Engineering Intern, ', emphasis: 'Mission College' },
-    // REVIEW: set to "Co-founder" to match the résumé's role title (re-read
-    // 2026-09-02), which is authoritative. Note the résumé disagrees with itself:
-    // the title line reads "Co-founder & President of Mission Launch Rocketry"
-    // while its own bullet underneath reads "Founded and served as President". If
-    // "Founder" is the right word, fix the résumé and this line together — the
-    // matching wording in projects[mission-launch-rocketry] was changed with it.
-    // (flagged by /sync-content)
-    { lead: 'Co-founder & President, ', emphasis: 'Mission Launch Rocketry', section: 'projects' },
   ],
   motto: 'design it on paper first & let the airframe speak for itself.',
   // current focus; `section` is where the simple mode's About article links each one
   now: [
     { label: 'tilt/roll-control rocketry', section: 'research' },
-    // REVIEW: RESOLVED — the "Aria AI" entry this flagged is gone; both labels
-    // below are résumé-backed. This comment can be deleted. (re-checked by
-    // /sync-content)
     { label: 'embedded systems', section: 'resume' },
   ],
   // Extended About prose for the simple/recruiter mode ONLY. The simple mode
@@ -125,7 +120,7 @@ export const profile = {
   extended: [
     'Thanks for taking the time to check out my portfolio! Feel free to check out the interactive render of the site afterward.',
     'I am currently attending the University of California, Los Angeles as a Mechanical Engineering major after graduating with a few AS degrees from Mission College.',
-    'During my time at Mission College, I found an interest in amateur rocketry and embedded systems, which led me to found Mission Launch Rocketry, the only project-based engineering club on campus at the time, where I served as president.',
+    'During my time at Mission College, I found an interest in amateur rocketry and embedded systems, which led me to co-found Mission Launch Rocketry, the only project-based engineering club on campus at the time, where I served as president.',
     'The following summer, I was convinced to attend my first hackathon at UC Berkeley, where I realized I enjoyed both the hardware and software aspects of engineering.',
     'I am excited to see where the future takes me and how UCLA can help me grow as an engineer. I am currently looking for internship opportunities.',
   ],
@@ -380,7 +375,7 @@ export const projects = [
       stars: 0,
       description: null,
       createdAt: '2026-08-14T03:25:10Z',
-      pushedAt: '2026-08-14T20:01:50Z',
+      pushedAt: '2026-11-14T12:40:31Z',
     },
     specs: [
       { lead: 'Own everything the user sees or tests', sub: 'legacy fixture, rewrite candidates, corpus, replay harness, frontend' },
@@ -484,6 +479,65 @@ export const projects = [
         alt: 'Two college students sitting at a black table indoors with a Mission Launch Rocketry poster, a large orange and black rocket standing on the table, and stickers spread across it.',
       },
     ],
+  },
+  // REVIEW: drafted by /sync-content on 2026-12-15 from the résumé (its first
+  // project) and the repo README. Award and the 113.5 → 2.4 cm landing figure are
+  // the résumé's. Bryan's part (testing: the master sim, FlyX Lab, camera pad
+  // landing and flight-day checks) is from the README's Team section. The
+  // autonomy-stack paragraph describes the team's system, not his own work.
+  {
+    id: 'navless',
+    name: 'Navless',
+    category: 'Hardware · Software',
+    summary: '5th overall · Stanford DroneHacks',
+    // substring of `summary` the desk sheet circles in red; must appear verbatim
+    highlight: '5th overall',
+    // Auto-managed by /sync-content — refreshed from the GitHub API. Do not
+    // hand-edit; manual editorial fields live outside this sub-object.
+    // NOTE: bryanph4m/Navless is a FORK of the team repo (RaagaSundar/Navless).
+    // `createdAt` is the fork date, not the project's start.
+    github: {
+      repo: 'Navless',
+      url: 'https://github.com/bryanph4m/Navless',
+      language: 'Python',
+      stars: 0,
+      description: null,
+      createdAt: '2026-11-09T05:13:15Z',
+      pushedAt: '2026-11-09T08:40:52Z',
+    },
+    specs: [
+      { lead: 'GPS-free flight on one stereo camera', sub: 'cuVSLAM on a Jetson Orin Nano, fused into PX4' },
+      { lead: 'Routes planned on a LiDAR scan', sub: 'A* and B-spline paths on the as-built course' },
+      { lead: 'Gazebo + PX4 SITL test harness', sub: "runs the team's ROS 2 flight code unmodified, scores every lap" },
+      { lead: 'Camera-based landing pad detector', sub: 'pad moved 1.14 m: landing error 113.5 cm → 2.4 cm in sim' },
+    ],
+    tools: ['Python', 'ROS 2', 'PX4', 'cuVSLAM', 'Jetson Orin Nano', 'Gazebo', 'OAK-D stereo camera'],
+    status: 'Completed (hackathon build)',
+    detail: [
+      {
+        heading: 'Objective',
+        body: [
+          'Stanford DroneHacks set an indoor course for a drone to fly on its own: a 20 × 20 ft netted room with five checkpoints, made up of a corridor, a maze, a dark tunnel, a 36-inch chicane window and a bullseye landing pad. Navless set out to fly it with no GPS and no optical flow, using a single stereo camera to know where the drone was.',
+        ],
+      },
+      {
+        heading: 'Approach',
+        body: [
+          "The autonomy stack runs on the drone's Jetson Orin Nano in ROS 2. NVIDIA cuVSLAM turns the stereo camera into odometry that PX4 fuses for position and heading, and a gate passes a pose only while SLAM is tracking and the pose is fresh, so a stale pose can't pass for a drone holding still. Routes are planned with A* on a phone-LiDAR scan of the real course and smoothed into B-splines. The scan put five walls somewhere other than the official map did. A ROS 2 node streams offboard setpoints to PX4, with a dead-reckoning fallback for the dark tunnel, where the camera has nothing to track.",
+          "We built Navless as a team of five, and my part was testing. I built a Gazebo + PX4 SITL harness that runs the team's ROS 2 flight code unmodified against a model of the course. It scores each lap on checkpoint times, wall clearance, landing error and localization error against ground truth. I also wrote the camera-based landing pad detector. It fits the pad's printed rings on floor-projected edge points and accepts a fix only when at least two rings share a centre. I also handled the flight-day checks.",
+        ],
+        photos: [],
+      },
+      {
+        heading: 'Result',
+        body: [
+          'Navless placed 5th overall at Stanford DroneHacks.',
+          'In simulation, with the landing pad moved 1.14 m, the pad detector cut landing error from 113.5 cm to 2.4 cm. The full lap landed three times out of three in Gazebo on the rebuilt maze, with no wall contacts. On the real drone, autonomous hover and yaw tests flew as commanded, but both of the first two course runs ended against a wall. The flight logs traced the first to a starting heading about 12° off.',
+        ],
+        photos: [],
+      },
+    ],
+    photos: [],
   },
   {
     // REVIEW: generated from the repo README (no site copy existed before) —
@@ -730,7 +784,7 @@ export const projects = [
       stars: 0,
       description: null,
       createdAt: '2026-07-02T03:25:29Z',
-      pushedAt: '2026-09-11T04:12:57Z',
+      pushedAt: '2026-11-02T20:42:02Z',
     },
     specs: [
       { lead: 'React + Three.js desk scene', sub: 'every section is a physical document' },
@@ -792,6 +846,11 @@ export const projects = [
   // the content rules — but if the résumé is the front door, they are invisible
   // from it. Worth deciding whether they belong on the PDF too.
   // (flagged by /sync-content)
+  // REVIEW: the rewritten résumé (re-read 2026-12-15) lists Projects as Navless ·
+  // Camera Tracking Drone · RWF DAF Saturation Tank. All three now have entries
+  // (Navless drafted 2026-12-15, above). Aside AI and Atrium left the résumé's
+  // Projects but are still backed by their repos and its Achievements line.
+  // (reconciled by /sync-content)
   // REVIEW: drafted by /draft-project from Antibody on 2026-10-29 — edit or delete.
   // Award is the résumé's "2nd Runloop @ Codex", expanded with the author's
   // confirmation (2026-09-10, see the Achievements note below `research`);
@@ -1035,17 +1094,12 @@ export const research = {
           sub: 'SimScale · aerodynamic performance before fabrication',
           notes: [
             'Validates drag, pressure distribution, and stability',
-            'Airframe design informed by 3000+ hours of CFD',
+            '162 CFD simulations run in SimScale',
             'Simulated prior to fabrication',
           ],
-          // REVIEW: RESOLVED — the bullets above are now résumé-backed. The résumé
-          // (re-read 2026-09-02) states "Conducted 3000+ simulation hours of
-          // computational fluid dynamics (CFD) simulations in SimScale, validating
-          // aerodynamic performance, drag, pressure distribution, and stability prior
-          // to fabrication", which is the primary source the earlier TODO asked for.
-          // The Avionics-Bay README still records no CFD results, so the paragraph
-          // below stays as written. This comment can be deleted.
-          // (re-checked by /sync-content)
+          // REVIEW: the figure follows the résumé (re-read 2026-12-15): "Ran 162
+          // CFD simulations in SimScale". It replaces the earlier "3000+ hours of
+          // CFD", which the résumé no longer states. (reconciled by /sync-content)
           extended: [
             'Before anything got fabricated, the airframe went through CFD to check that the aerodynamics held up. The repo keeps a dedicated CFD variant of the SolidWorks assembly, cleaned up and exported to STEP so it drops into the solver without the mechanical detail that would choke a mesh, and the motor is stubbed out with an inert fake-motor part so it still contributes mass and fit without standing in as a real thrust source. I ran the aerodynamic work in SimScale. The point was to understand how the airframe and canards sit in the flow before committing to cut parts, so the fin and canard geometry could be settled on the model rather than discovered on the pad.',
           ],
@@ -1067,26 +1121,28 @@ export const research = {
         },
       ],
     },
-    // REVIEW: supplied by the author (2026-11-02), not yet on the résumé, which
-    // the content rules treat as authoritative for experience. Add it there too.
-    // Lab context in `extended` is from annewarlaumont.org/research; the lab page
-    // does not describe the wearable itself, so nothing here does either.
+    // REVIEW: rewritten to the résumé (re-read 2026-12-15), which is authoritative
+    // for experience. It replaces the author's 2026-11-02 draft, which described a
+    // BLE remote for "the lab's wearable". The résumé says ESP-NOW, and head-mounted
+    // and tripod cameras. The "cheap and easy to reproduce" goal is kept from that
+    // draft, since nothing contradicts it. Lab context is from
+    // annewarlaumont.org/research. (reconciled by /sync-content)
     {
-      id: 'warlaumont-ble-remote',
-      title: 'BLE Wearable Remote',
-      sub: 'UCLA Warlaumont Emergence of Communication Lab · in progress',
+      id: 'warlaumont-camera-remote',
+      title: 'Wireless Camera Remote',
+      sub: 'UCLA Warlaumont Emergence of Communication Lab · Oct 2026 – present',
       program: 'UCLA',
       org: 'Los Angeles, CA',
       dwg: 'WL-001',
-      lead: "objective: a cheap, easy-to-reproduce remote for the lab's wearable.",
+      lead: "objective: one remote that keeps the lab's cameras recording in sync.",
       notes: [
-        "Remote control for the lab's wearable device",
-        'Connects to the wearable over Bluetooth Low Energy (BLE)',
-        'Built to be as cheap and easy to reproduce as possible',
-        'In-progress lab project',
+        'XIAO ESP32-C3 remote over ESP-NOW',
+        'Controls recording and privacy mode on head-mounted and tripod cameras',
+        'Scheduled commands with per-camera acknowledgements keep recordings synchronized',
+        'KiCad PCB and two-part PETG enclosure designed in SolidWorks',
       ],
       extended: [
-        "I work in UCLA's Warlaumont Emergence of Communication Lab, which studies how human infants develop vocal communication, through computational models and through day-long audio recordings of children in their everyday settings. I am developing a remote control for the lab's wearable device that connects to it over Bluetooth Low Energy. It follows the lab's goal of keeping its hardware as cheap and easy to reproduce as possible. The project is in progress.",
+        "I work in UCLA's Warlaumont Emergence of Communication Lab, which studies how human infants develop vocal communication, through computational models and through day-long audio recordings of children in their everyday settings. For the lab I built a wireless remote, a XIAO ESP32-C3 talking ESP-NOW, that controls recording and privacy mode on the head-mounted and tripod cameras. Commands are scheduled, and each camera acknowledges its own, which keeps the recordings synchronized. I designed the PCB in KiCad with the buttons on deep-sleep wake pins, for an estimated battery life of about 300 days on a 500 mAh LiPo, and a two-part PETG enclosure in SolidWorks with recessed, captive buttons. It follows the lab's goal of keeping its hardware as cheap and easy to reproduce as possible.",
       ],
       photos: [],
     },
@@ -1112,6 +1168,11 @@ export const research = {
 //                             full hackathon name.
 // Adding an Achievements section here is editorial, so it was not written.
 // (flagged by /sync-content)
+// REVIEW: the rewritten résumé (re-read 2026-12-15) now lists all six by name:
+// "1st Deepgram Track @ UC Berkeley, 1st Overall @ Devnovate, 2nd Overall & 1st
+// Meetstream @ Scalekit x Meetstream, 1st Beginner @ MLH, 2nd Runloop @ Codex".
+// That maps exactly onto Aside AI, Atrium, Night Shift (×2), RollAway and
+// Antibody. The site still has no Achievements section. (flagged by /sync-content)
 export const resume = {
   name: 'Bryan Pham',
   subtitle: 'RESUME · MECHANICAL ENGINEERING',
@@ -1124,84 +1185,74 @@ export const resume = {
         // says plainly "GPA: 4.0" under the UCLA heading. Nothing on the résumé
         // supports calling it a transfer GPA, and the two read very differently to
         // a recruiter. If it IS the transfer GPA, say so on the résumé first and
-        // then restore the word here. Dates (June 2026 – June 2028, per the résumé
-        // re-read 2026-10-29) and location match.
+        // then restore the word here. The date follows the résumé (re-read
+        // 2026-12-15): "Expected June 2028", with no start date.
         // (flagged by /sync-content)
         {
           title: 'UCLA, B.S. Mechanical Engineering',
-          sub: 'GPA 4.0 · June 2026 – June 2028 · Los Angeles, CA',
+          sub: 'GPA 4.0 · Expected June 2028 · Los Angeles, CA',
         },
       ],
     },
-    // REVIEW: this list now mirrors the résumé's Experience section as re-read on
-    // 2026-09-02, which rewrote it. Two changes, both reversible:
-    //   · Mission Launch Rocketry was ADDED — it is the résumé's second Experience
-    //     entry and was missing here entirely.
-    //   · "Associated Student Government Senator" was REMOVED, because the current
-    //     PDF no longer carries it and nothing else backs it. If it should stay on
-    //     the site, put it back on the résumé first, then paste this entry back:
-    //       {
-    //         title: 'Mission College, Associated Student Government Senator',
-    //         sub: 'Aug 2025 – May 2026 · represented 6,000+ students · presented
-    //               recommendations to district executives at a leadership retreat',
-    //       },
-    // (reconciled by /sync-content)
+    // REVIEW: mirrors the résumé's Experience section, newest first (re-read
+    // 2026-12-15). Bruin Formula Racing and the Warlaumont Lab were added. The
+    // Mission Launch Rocketry title follows the résumé ("President & Project
+    // Lead"). "Co-founded" stays in the sub line, because the résumé's own bullet
+    // says so. (reconciled by /sync-content)
     {
       label: 'Experience',
       entries: [
         {
-          title: 'Mission College, Design & Manufacturing Engineering Intern',
-          sub: 'June 2026 – Sept 2026 · Santa Clara, CA · high-powered rocket airframe · SolidWorks · SimScale CFD',
+          title: 'Bruin Formula Racing (UCLA), Chassis Subteam Engineer',
+          sub: 'Sept 2026 – Present · Los Angeles, CA · car stands and weld fixtures in SolidWorks · welded steel frame validated in Ansys',
         },
-
         {
-          title: 'Mission College, Co-founder & President, Mission Launch Rocketry',
-          sub: 'Aug 2025 – Aug 2026 · Santa Clara, CA · 52 members · budget, events, and design-build-launch from concept to flight',
+          title: 'UCLA Warlaumont Lab, Undergraduate Student Researcher',
+          sub: 'Oct 2026 – Present · Los Angeles, CA · ESP-NOW wireless camera remote · KiCad PCB · PETG enclosure',
+        },
+        {
+          title: 'Mission College, Design & Manufacturing Engineering Intern',
+          sub: 'June 2026 – Sept 2026 · Santa Clara, CA · high-power rocket airframe · SolidWorks · 162 SimScale CFD runs · active roll control',
+        },
+        {
+          title: 'Mission Launch Rocketry, President & Project Lead',
+          sub: 'Aug 2025 – Aug 2026 · Santa Clara, CA · co-founded · 52 members · budget, events, and design-build-launch from concept to flight',
         },
       ],
     },
-    // REVIEW: rewritten to match the résumé's Projects section (Camera Tracking
-    // Drone · RWF DAF Saturation Tank · Aside AI · Recco · Atrium). RollAway and
-    // Mission Launch Rocketry came out: the résumé dropped RollAway from Projects
-    // and moved the club to Experience, where it now appears above. The two
-    // 1st-place finishes counted below are Aside AI (Deepgram track, Berkeley) and
-    // Atrium (overall, Memory Meets Motion). Recco is on the résumé but left off
-    // here: by the author's call (2026-10-29), the site carries only hackathon
-    // projects that placed, and Recco didn't.
-    // (reconciled by /sync-content)
+    // REVIEW: mirrors the résumé's Projects section (re-read 2026-12-15): Navless ·
+    // Camera Tracking Drone · RWF DAF Saturation Tank. Aside AI and Atrium left the
+    // résumé's Projects but still appear in its Achievements line, and they keep
+    // their entries in `projects`. (reconciled by /sync-content)
     {
       label: 'Projects',
       entries: [
         {
-          title: 'Aside AI · Atrium · Camera Tracking Drone · RWF DAF Tank',
-          sub: 'two 1st-place hackathon finishes · consent-gated drone tracking · municipal process design',
+          title: 'Navless · Camera Tracking Drone · RWF DAF Tank',
+          sub: '5th overall, Stanford DroneHacks · consent-gated drone tracking · municipal process design',
         },
       ],
     },
     {
       label: 'Skills',
       entries: [
-        // REVIEW: set to the résumé's Languages line exactly (re-read 2026-09-02),
-        // which dropped C and Swift. Worth one look before this is settled: the
-        // résumé's own Recco bullet still says "Engineered a SwiftUI and
-        // AVFoundation pipeline", so Swift IS résumé-backed elsewhere and arguably
-        // belongs back on both. C is backed by nothing on the current résumé.
-        // (reconciled by /sync-content)
+        // REVIEW: set to the résumé's Technical Skills section exactly (re-read
+        // 2026-12-15), which is authoritative for skills. Dropped: TypeScript,
+        // JavaScript, HTML/CSS, MecAgent, Zoo.dev, PSpice, function generator,
+        // technical specifications and the whole Tools & Platforms line. Several
+        // site projects are TypeScript repos, so if those languages should be
+        // listed, add them to the résumé first. (reconciled by /sync-content)
         {
           title: 'Languages',
-          sub: 'MATLAB, C++, Python, TypeScript, JavaScript, HTML/CSS',
+          sub: 'MATLAB, C++, Python',
         },
         {
-          title: 'CAD',
-          sub: 'SolidWorks, Onshape, AutoCAD, Fusion360, MecAgent, Zoo.dev',
+          title: 'Design',
+          sub: 'SolidWorks, Onshape, AutoCAD, CATIA, Fusion 360, Ansys, KiCad',
         },
         {
-          title: 'Manufacturing & lab tools',
-          sub: '3D printing, soldering, microcontrollers, SimScale, microcomputers, computer vision, PSpice, LTSpice, oscilloscope, function generator, mechanical systems, manufacturing processes, engineering drawings, technical specifications',
-        },
-        {
-          title: 'Tools & Platforms',
-          sub: 'Claude Code, Codex, Cursor, Git/GitHub, GitHub Actions, Microsoft Office, Redis, Mapbox',
+          title: 'Manufacturing',
+          sub: '3D printing, soldering, welding, FEA, PCB design, microcontrollers, SimScale, microcomputers, computer vision, LTspice, oscilloscope, caliper, micrometer, GD&T, mechanical systems, manufacturing processes, engineering drawings',
         },
       ],
     },
