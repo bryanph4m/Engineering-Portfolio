@@ -32,20 +32,16 @@ Report each mismatch as a drift item.
 
 ## 3. No hardcoded content outside the shared file
 
-- Grep `src/documents/`, `src/simple/`, `src/desk/`, `src/ui/` for content-shaped
-  string literals: names, orgs, project names, claims, dates, URLs. Presentation
-  strings (decor labels like "INDEX CARD · NO. 01", figure sketch captions, ARIA
-  labels) are fine; facts are not. Flag anything factual not read from
-  `src/content/portfolio.js`.
-- Known accepted exceptions: `index.html` `<title>`/meta description (static by
-  design, see README) and the drafting-decor labels inside the desk painters.
+- Grep `src/simple/` for content-shaped string literals: names, orgs, project
+  names, claims, dates, URLs. Presentation strings (ARIA labels, UI labels) are
+  fine; facts are not. Flag anything factual not read from `src/content/portfolio.js`.
+- Known accepted exception: `index.html` `<title>`/meta description (static by
+  design, see README).
+- The 3D desk (`src/desk/`, `src/documents/`, `src/ui/`) is disconnected: skip it.
 
-## 4. Both modes read the shared file
+## 4. The site reads the shared file
 
-- Confirm `src/simple/SimpleMode.jsx` and every painter in `src/documents/content/`
-  import from `../content/portfolio` / `../../content/portfolio`.
-- Confirm every project `id` in the data has a figure in the `FIGURES` map of
-  `src/documents/content/projects.js` (a missing figure breaks the desk stack).
+- Confirm `src/simple/SimpleMode.jsx` imports its content from `../content/portfolio`.
 - Flag any leftover `// REVIEW:` or `TODO` markers in `portfolio.js` as pending
   review items.
 

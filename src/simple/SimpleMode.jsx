@@ -659,7 +659,7 @@ function Article({ article }) {
   )
 }
 
-export default function SimpleMode({ onExit, onEnterDesk }) {
+export default function SimpleMode({ onExit }) {
   const [active, setActive] = useState('about')
   const [pending, setPending] = useState(null)
   const [query, setQuery] = useState('')
@@ -845,9 +845,6 @@ export default function SimpleMode({ onExit, onEnterDesk }) {
           ))}
         </ul>
         <div className="wiki__side-foot">
-          {onEnterDesk && (
-            <a className="wiki-link" onClick={onEnterDesk}>Enter the 3D desk ↗</a>
-          )}
           {onExit && (
             <a className="wiki-link" onClick={onExit}>← Back to start</a>
           )}

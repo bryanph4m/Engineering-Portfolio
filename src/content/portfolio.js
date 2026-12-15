@@ -93,16 +93,11 @@ export const profile = {
   // `section` cross-links the org in the simple mode's About article.
   roles: [
     { lead: 'Mechanical Engineering Student @ ', emphasis: 'UCLA', circled: true },
-    // REVIEW: the three roles below are the résumé's top three Experience entries
-    // (re-read 2026-12-15). The desk's index card fits four roles; a fifth lands
-    // on the motto. So Mission Launch Rocketry ("President & Project Lead",
-    // Aug 2025 – Aug 2026), the oldest, came off the card. It still has its own
-    // project entry and Experience line. To bring it back, swap it for one of these:
-    //   { lead: 'President & Project Lead, ', emphasis: 'Mission Launch Rocketry', section: 'projects' },
-    // (reconciled by /sync-content)
+    // The résumé's Experience entries, newest first (re-read 2026-12-15).
     { lead: 'Chassis Subteam Engineer, ', emphasis: 'Bruin Formula Racing', section: 'resume' },
     { lead: 'Undergraduate Student Researcher, ', emphasis: 'Warlaumont Lab', section: 'research' },
     { lead: 'Design & Manufacturing Engineering Intern, ', emphasis: 'Mission College' },
+    { lead: 'President & Project Lead, ', emphasis: 'Mission Launch Rocketry', section: 'projects' },
   ],
   motto: 'design it on paper first & let the airframe speak for itself.',
   // current focus; `section` is where the simple mode's About article links each one
@@ -118,7 +113,7 @@ export const profile = {
   // empty to render just the lead.
   // TODO: write the fuller About narrative here as an array of paragraph strings.
   extended: [
-    'Thanks for taking the time to check out my portfolio! Feel free to check out the interactive render of the site afterward.',
+    'Thanks for taking the time to check out my portfolio!',
     'I am currently attending the University of California, Los Angeles as a Mechanical Engineering major after graduating with a few AS degrees from Mission College.',
     'During my time at Mission College, I found an interest in amateur rocketry and embedded systems, which led me to co-found Mission Launch Rocketry, the only project-based engineering club on campus at the time, where I served as president.',
     'The following summer, I was convinced to attend my first hackathon at UC Berkeley, where I realized I enjoyed both the hardware and software aspects of engineering.',

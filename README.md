@@ -1,5 +1,10 @@
 # Engineer's Desk — Portfolio
 
+> **The 3D desk mode is disconnected as of 2026-12-15.** The live site is only the
+> Wikipedia-style simple view (`src/simple/`). The desk code below is kept but no
+> longer imported, built, or maintained. Everything in this README about the desk
+> describes the state as of commit `b56e2b4`, and is out of date from there on.
+
 A personal portfolio rendered as an old mechanical engineer's drafting desk,
 viewed from a fixed, isometric-ish angle. Each "page" of the site is a physical
 document on the desk — pick one up to read it, flip through a stack of drawings,

@@ -38,8 +38,7 @@ Match the existing `projects` entries exactly — study them first:
 }
 ```
 
-Write clean portfolio prose: short leads (≤ ~40 chars — the desk sheets render them
-in large type), concrete facts only. If key info is missing from the repo/README
+Write clean portfolio prose: short leads (≤ ~40 chars), concrete facts only. If key info is missing from the repo/README
 (category, what it actually does, dates), put `TODO` in that field — never invent.
 
 ## 3. Deliver as a draft, never final
@@ -47,9 +46,5 @@ in large type), concrete facts only. If key info is missing from the repo/README
 Insert the entry at the end of the `projects` array preceded by a
 `// REVIEW: drafted by /draft-project from <repo> on <date> — edit or delete` comment,
 OR (if the user asked, or the edit is risky) print the block for manual pasting.
-
-Note in your summary: a new project id needs a matching desk figure in
-`src/documents/content/projects.js` (`FIGURES` map) — flag this; do not draw one
-unless asked.
 
 End by listing any `TODO`s left and reminding that nothing was committed.
