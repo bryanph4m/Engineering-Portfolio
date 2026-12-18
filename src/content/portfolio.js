@@ -460,13 +460,13 @@ export const projects = [
   },
   {
     // REVIEW: drafted from the résumé (re-read 2026-09-02), the only source —
-    // this is professional drafting work, not a repo, so there is no `github`
-    // sub-object and nothing here can be checked against source. Every number
-    // below is the résumé's own. (drafted by /sync-content)
-    // TODO: the résumé links a "Document" for this project; if that is a public
-    // drawing set or a sheet excerpt that can be shown, add it as a photo or a
-    // link so the entry has something to look at — the Approach and Result
-    // sections each carry an empty `photos` slot for exactly that.
+    // this is drafting work, not a repo, so there is no `github` sub-object.
+    // Every number below is the résumé's own. (drafted by /sync-content)
+    // The figures are the author's three sheets from the 12-sheet set
+    // (STULTUS AUTOCAD DESIGN ver.2.pdf): M-01, I-01 and E-01, each marked
+    // DESIGNED: BP / DRAWN: BP in its title block. The set's general notes say
+    // it is "for EGR 25 lab only" and "not for construction" (Mission College,
+    // Nov 2025), so it is coursework, not a professional deliverable.
     // TODO: `category` is a guess — 'Mechanical · Electrical' matches the three
     // sheets drafted, but this is the only non-software, non-rocketry project on
     // the site and the desk prints the category as the drawing kicker. Confirm it
@@ -510,7 +510,36 @@ export const projects = [
         photos: [],
       },
     ],
-    photos: [],
+    photos: [
+      {
+        slides: [
+          {
+            src: '/assets/photos/daf-process-mechanical.png',
+            title: 'M-01 · Process mechanical diagram',
+            caption: 'The process mechanical sheet I designed and drew, carrying the six process streams: primary sludge, waste activated sludge, primary effluent, air, sludge to digestion and subnatant return.',
+            date: 'Nov 2025',
+            credit: '',
+            alt: 'AutoCAD process mechanical diagram on a bordered sheet with a title block, showing pumps, tanks and piping runs between the DAF saturation tank and the plant streams.',
+          },
+          {
+            src: '/assets/photos/daf-pid.png',
+            title: 'I-01 · Piping & instrumentation diagram',
+            caption: 'The P&ID I designed and drew: every valve, pump and instrument on the process train, tagged by sub-process, from the saturation tank to the DAF tank and the pumps sending sludge to digestion.',
+            date: 'Nov 2025',
+            credit: '',
+            alt: 'AutoCAD piping and instrumentation diagram with valve, pump and instrument symbols, tag boxes, a saturation tank and a DAF tank, and the thickening control building signals along the top.',
+          },
+          {
+            src: '/assets/photos/daf-electrical-single-line.png',
+            title: 'E-01 · Electrical single-line diagram',
+            caption: 'The electrical single-line diagram I designed and drew for the replacement.',
+            date: 'Nov 2025',
+            credit: '',
+            alt: 'AutoCAD electrical single-line diagram on a bordered sheet with a title block.',
+          },
+        ],
+      },
+    ],
   },
   // Every project on the résumé (re-read 2026-12-15) has an entry above: Navless,
   // Camera Tracking Drone and RWF DAF Saturation Tank, plus Mission Launch Rocketry.
