@@ -413,12 +413,6 @@
 .wiki__list li {
   margin: 3px 0;
 }
-.wiki__spec-lead {
-  font-weight: 600;
-}
-.wiki__spec-sub {
-  color: var(--wiki-muted);
-}
 /* Secondary project metadata (tools used · project status). Wikipedia sets short
    fact fields apart from article prose in the infobox; there's no room for a
    sidebar at this width, so the same idea lands as a small ruled fact list under

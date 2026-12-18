@@ -359,14 +359,6 @@ function buildArticles(go) {
         render: () => (
           <>
             <p className="wiki__meta">{p.category} · {p.summary}</p>
-            <ul className="wiki__list">
-              {p.specs.map((s, i) => (
-                <li key={i}>
-                  <span className="wiki__spec-lead">{s.lead}</span>
-                  {s.sub ? <> · <span className="wiki__spec-sub">{s.sub}</span></> : null}
-                </li>
-              ))}
-            </ul>
             {p.detail?.map((sec, i) => (
               <div key={i} className="wiki__block">
                 {sec.heading ? <h3 className="wiki__h3">{sec.heading}</h3> : null}
@@ -492,7 +484,7 @@ const SEARCH_INDEX = [
   },
   ...projects.map((p) => ({
     section: 'projects', anchor: p.id, label: p.name,
-    text: `${p.name} ${p.category} ${p.summary} ${p.specs.map((s) => `${s.lead} ${s.sub ?? ''}`).join(' ')} ${(p.detail ?? []).map((d) => `${d.heading ?? ''} ${d.body.join(' ')} ${(d.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`).join(' ')} ${(p.tools ?? []).join(' ')} ${p.status ?? ''} ${(p.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`,
+    text: `${p.name} ${p.category} ${p.summary} ${(p.detail ?? []).map((d) => `${d.heading ?? ''} ${d.body.join(' ')} ${(d.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`).join(' ')} ${(p.tools ?? []).join(' ')} ${p.status ?? ''} ${(p.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`,
   })),
   ...research.entries.map((e) => ({
     section: 'research', anchor: e.id, label: e.title,
