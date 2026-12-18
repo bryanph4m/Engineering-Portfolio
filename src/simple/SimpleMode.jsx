@@ -47,13 +47,12 @@ function InlineList({ items }) {
  * /public/assets/photos/ yet (or fails to load) the frame shows a labelled
  * placeholder instead of a broken image, so an unadded photo never looks broken.
  *
- * A photo carrying a `link` clicks through to it in a new tab. Following
- * Wikipedia, only the image itself is the link — the caption below stays plain
- * text, since a linked title would read as a second, different destination.
+ * Clicking the image opens it expanded (see WikiFigure), so a photo carrying a
+ * `link` shows it as a small "↗ site" link in the caption instead of making the
+ * image itself the link.
  */
-function WikiFigure({ photo }) {
+function FigureSlide({ photo }) {
   const [failed, setFailed] = useState(!photo.src)
-  const meta = [photo.date, photo.credit].filter(Boolean).join(' · ')
   const visual = failed ? (
     <div
       className="wiki__figure-ph"
@@ -71,25 +70,102 @@ function WikiFigure({ photo }) {
       onError={() => setFailed(true)}
     />
   )
+  // The image is a real button so keyboard users can expand it too; the click
+  // bubbles up to WikiFigure's handler, which opens the expanded view.
   return (
-    <figure className="wiki__figure">
+    <>
+      <button
+        type="button"
+        className="wiki__figure-zoom"
+        aria-label={`Expand image${photo.title ? `: ${photo.title}` : ''}`}
+      >
+        {visual}
+      </button>
+      <FigureCaption photo={photo} />
+    </>
+  )
+}
+
+function FigureCaption({ photo, children }) {
+  const meta = [photo.date, photo.credit].filter(Boolean).join(' · ')
+  return (
+    <div className="wiki__figure-cap">
+      {photo.title ? <span className="wiki__figure-title">{photo.title}</span> : null}
+      {photo.caption ? <span className="wiki__figure-desc">{photo.caption}</span> : null}
+      {meta ? <span className="wiki__figure-meta">{meta}</span> : null}
       {photo.link ? (
-        <a
-          className="wiki__figure-link"
-          href={photo.link}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {visual}
+        <a className="wiki__figure-out" href={photo.link} target="_blank" rel="noopener noreferrer">
+          ↗ {new URL(photo.link).host}
         </a>
-      ) : (
-        visual
-      )}
-      <figcaption className="wiki__figure-cap">
-        {photo.title ? <span className="wiki__figure-title">{photo.title}</span> : null}
-        {photo.caption ? <span className="wiki__figure-desc">{photo.caption}</span> : null}
-        {meta ? <span className="wiki__figure-meta">{meta}</span> : null}
-      </figcaption>
+      ) : null}
+      {children}
+    </div>
+  )
+}
+
+/**
+ * One figure slot. An entry with `slides: [photo, …]` becomes a small
+ * slideshow showing one slide at a time, sized to that slide so a short image
+ * leaves no gap; the ‹ › buttons switch slides.
+ *
+ * Clicking anywhere else on the figure (or Enter/Space on it) expands it in a
+ * native modal <dialog>: the slide at full size with its caption, the same ‹ ›
+ * arrows (and ←/→ keys), and the thumbnail follows whatever slide you end on.
+ * Clicking outside the expanded frame lands on the dialog's backdrop and closes
+ * it; Esc closes it too (native).
+ */
+function WikiFigure({ photo }) {
+  const slides = photo.slides?.length ? photo.slides : [photo]
+  const n = slides.length
+  const [i, setI] = useState(0)
+  const dialog = useRef(null)
+  const go = (d) => setI((k) => (k + d + n) % n)
+  const cur = slides[i]
+  const arrows = (cls) => n > 1 ? (
+    <>
+      <button type="button" className={`${cls} ${cls}--prev`} onClick={() => go(-1)} aria-label="Previous image">‹</button>
+      <button type="button" className={`${cls} ${cls}--next`} onClick={() => go(1)} aria-label="Next image">›</button>
+    </>
+  ) : null
+  const open = () => { if (!dialog.current.open) dialog.current.showModal() }
+  return (
+    <figure className="wiki__figure" aria-roledescription={n > 1 ? 'slideshow' : undefined}>
+      <div className="wiki__slides" onClick={(e) => { if (!e.target.closest('a')) open() }}>
+        {slides.map((s, k) => (
+          <div key={k} className="wiki__slide" aria-hidden={k !== i}>
+            <FigureSlide photo={s} />
+          </div>
+        ))}
+      </div>
+      {n > 1 ? (
+        <div className="wiki__slide-nav">
+          {arrows('wiki__slide-btn')}
+          <span aria-live="polite">{i + 1} / {n}</span>
+        </div>
+      ) : null}
+      <dialog
+        ref={dialog}
+        className="wiki__lightbox"
+        aria-label={cur.title || 'Expanded image'}
+        onClick={(e) => { if (e.target === e.currentTarget) dialog.current.close() }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') go(-1)
+          if (e.key === 'ArrowRight') go(1)
+        }}
+      >
+        <div className="wiki__lightbox-stage">
+          <img
+            className="wiki__lightbox-img"
+            src={cur.src}
+            alt={cur.alt || cur.caption || cur.title || ''}
+          />
+          {arrows('wiki__lightbox-arrow')}
+        </div>
+        <FigureCaption photo={cur}>
+          {n > 1 ? <span className="wiki__figure-meta">{i + 1} / {n}</span> : null}
+        </FigureCaption>
+        <button type="button" className="wiki__lightbox-close" onClick={() => dialog.current.close()} aria-label="Close">×</button>
+      </dialog>
     </figure>
   )
 }
@@ -292,7 +368,7 @@ function buildArticles(go) {
               ))}
             </ul>
             {p.detail?.map((sec, i) => (
-              <div key={i}>
+              <div key={i} className="wiki__block">
                 {sec.heading ? <h3 className="wiki__h3">{sec.heading}</h3> : null}
                 <Figures photos={sec.photos} />
                 {sec.body.map((para, j) => <p key={j}>{para}</p>)}
@@ -323,7 +399,7 @@ function buildArticles(go) {
           <>
             <ResearchBody s={e} />
             {e.sheets?.map((s) => (
-              <div key={s.id}>
+              <div key={s.id} className="wiki__block">
                 <h3 className="wiki__h3">{s.title}</h3>
                 <Figures photos={s.photos} />
                 <ResearchBody s={s} />
@@ -416,12 +492,12 @@ const SEARCH_INDEX = [
   },
   ...projects.map((p) => ({
     section: 'projects', anchor: p.id, label: p.name,
-    text: `${p.name} ${p.category} ${p.summary} ${p.specs.map((s) => `${s.lead} ${s.sub ?? ''}`).join(' ')} ${(p.detail ?? []).map((d) => `${d.heading ?? ''} ${d.body.join(' ')} ${(d.photos ?? []).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`).join(' ')} ${(p.tools ?? []).join(' ')} ${p.status ?? ''} ${(p.photos ?? []).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`,
+    text: `${p.name} ${p.category} ${p.summary} ${p.specs.map((s) => `${s.lead} ${s.sub ?? ''}`).join(' ')} ${(p.detail ?? []).map((d) => `${d.heading ?? ''} ${d.body.join(' ')} ${(d.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`).join(' ')} ${(p.tools ?? []).join(' ')} ${p.status ?? ''} ${(p.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`,
   })),
   ...research.entries.map((e) => ({
     section: 'research', anchor: e.id, label: e.title,
     text: [e, ...(e.sheets ?? [])]
-      .map((s) => `${s.title} ${s.sub ?? ''} ${s.lead ?? ''} ${s.credit ?? ''} ${s.program ?? ''} ${s.org ?? ''} ${(s.notes ?? []).join(' ')} ${(s.photos ?? []).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`)
+      .map((s) => `${s.title} ${s.sub ?? ''} ${s.lead ?? ''} ${s.credit ?? ''} ${s.program ?? ''} ${s.org ?? ''} ${(s.notes ?? []).join(' ')} ${(s.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`)
       .join(' '),
   })),
   // The Resume article is the embedded PDF, so it has no subsections to index.

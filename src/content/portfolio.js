@@ -62,6 +62,12 @@
  * A photo with no `link` simply isn't clickable in either mode; leave it off
  * rather than guess a URL.
  *
+ * Slideshows: an entry of the form `{ slides: [photo, photo, …] }` is ONE figure
+ * slot in the simple mode that clicks through its photos (prev/next, or click the
+ * image). Use it for views of the same thing (two angles, a part and its board,
+ * related results), and keep each section to as many slots as its text is tall,
+ * so figures never leave white space below the prose.
+ *
  * Which lists reach the desk:
  *   - `projects[].photos`, `projects[].detail[].photos` and
  *     `research.entries[].sheets[].photos` → polaroids that ride the same pagination as
@@ -164,6 +170,96 @@ export const profile = {
  * below stays what it was: the entry's lead image.
  */
 export const projects = [
+  // REVIEW: drafted 2026-12-18 from the résumé's Bruin Formula Racing bullets and
+  // the author's portfolio slideshow (Bryan_Pham_Portfolio.pdf, "MK12 Car Stands"),
+  // which the author confirmed is up to date. No repo, so no `github` sub-object.
+  // The two CAD figures are the slideshow's; the two Ansys figures are the
+  // author's own screenshots.
+  {
+    id: 'mk12-car-stands',
+    name: 'MK12 Car Stands',
+    category: 'Mechanical · Ground Support',
+    summary: 'welded steel stands that lift MK.12 without touching the nosecone',
+    specs: [
+      { lead: 'Front and rear stands, Rev B', sub: 'welded steel, designed in SolidWorks for Bruin Formula Racing' },
+      { lead: "Clears MK.12's nosecone", sub: 'no mounting to chassis tubes, so the aero package comes off easily' },
+      { lead: '6× static load factor', sub: 'sized for buckling, weld stress and tip-over on a 218 kg car, CG 10.5 in' },
+      { lead: '23 MPa peak joint stress', sub: 'mesh-converged in Ansys, 3.6× below allowable · beam model within 7% of hand calcs' },
+    ],
+    tools: ['SolidWorks', 'Ansys', 'Welding'],
+    // REVIEW: the résumé says "designing and manufacturing" (present tense) and the
+    // slideshow shows Rev B, so it is not called finished here.
+    status: 'In development (Rev B)',
+    detail: [
+      {
+        heading: 'Objective',
+        body: [
+          "Bruin Formula Racing's Aerodynamics subteam needed front and rear stands that lift MK.12 without touching its nosecone. The stands also couldn't mount to the chassis tubes, so the aero package comes off easily and the car stays simple to service.",
+        ],
+      },
+      {
+        heading: 'Approach',
+        body: [
+          'I designed the welded steel stands in SolidWorks as part of the Chassis subteam. The constraints were no new tabs welded at chassis nodes, padded saddle contact at the nodes only, clearance for the existing seat and suspension tabs, and no mounting directly to chassis tubes.',
+          'I sized the frame for buckling, weld stress and tip-over at a 6× static load factor, on a 218 kg car with its CG at 10.5 in.',
+        ],
+        photos: [],
+      },
+      {
+        // The 366 MPa singularity and the path check are the author's own account
+        // of the two Ansys screenshots (given 2026-12-18).
+        heading: 'Result',
+        body: [
+          'Ansys beam models matched my hand-calculated forces within 7%. The solid model of the peak joint reported a 366.4 MPa maximum, but it sat at a single node on a sharp edge, a geometric singularity rather than a real stress. To check, I ran a stress path through the joint. Along it the stress levelled off at a 22.985 MPa peak, so the mesh-converged peak joint stress is 23 MPa, 3.6× below the allowable.',
+          'Both stands are at Rev B.',
+        ],
+        photos: [
+          {
+            slides: [
+              {
+                src: '/assets/photos/car-stand-ansys-joint.png',
+                title: 'Peak joint in Ansys',
+                caption: 'Equivalent stress on the meshed joint. The 366.4 MPa max is one node on a sharp edge: a probe there reads 138 MPa, and one just off it 14.4 MPa.',
+                date: '2026',
+                credit: '',
+                alt: 'Ansys Mechanical contour of three welded square tubes meeting at a joint, mostly blue, with probe labels reading 137.96 MPa at node 31656 and 14.352 MPa at node 33020, and a legend from 0 to 366.4 MPa max.',
+              },
+              {
+                src: '/assets/photos/car-stand-ansys-path.png',
+                title: 'Stress along a path',
+                caption: 'Von Mises stress along a 10 mm path through the joint, rising from 10.2 MPa and levelling off at a 22.985 MPa peak.',
+                date: '2026',
+                credit: '',
+                alt: 'Close-up Ansys view of the joint surface with a short path from point 1 to point 2 drawn on it, and below it a graph and table of stress against path length peaking at 22.985 MPa.',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    photos: [
+      {
+        slides: [
+          {
+            src: '/assets/photos/car-stand-front.png',
+            title: 'Front stand, Rev B',
+            caption: 'The welded steel front stand in SolidWorks. The padded saddle on top meets the chassis at its nodes only.',
+            date: '2026',
+            credit: '',
+            alt: 'SolidWorks model of a welded square-tube steel stand: a rectangular base frame with four angled legs rising to a raised crossbar saddle.',
+          },
+          {
+            src: '/assets/photos/car-stand-rear.png',
+            title: 'Rear stand, Rev B',
+            caption: 'The rear stand, built the same way: a square-tube base with angled legs up to the saddle.',
+            date: '2026',
+            credit: '',
+            alt: 'SolidWorks model of a second welded square-tube steel stand with a rectangular base and angled legs supporting a raised saddle bar.',
+          },
+        ],
+      },
+    ],
+  },
   {
     // REVIEW: drafted from the résumé (re-read 2026-09-02), which is the ONLY
     // source for this project — there is no repo under github.com/bryanph4m, so
@@ -330,7 +426,17 @@ export const projects = [
           "The autonomy stack runs on the drone's Jetson Orin Nano in ROS 2. NVIDIA cuVSLAM turns the stereo camera into odometry that PX4 fuses for position and heading, and a gate passes a pose only while SLAM is tracking and the pose is fresh, so a stale pose can't pass for a drone holding still. Routes are planned with A* on a phone-LiDAR scan of the real course and smoothed into B-splines. The scan put five walls somewhere other than the official map did. A ROS 2 node streams offboard setpoints to PX4, with a dead-reckoning fallback for the dark tunnel, where the camera has nothing to track.",
           "We built Navless as a team of five, and my part was testing. I built a Gazebo + PX4 SITL harness that runs the team's ROS 2 flight code unmodified against a model of the course. It scores each lap on checkpoint times, wall clearance, landing error and localization error against ground truth. I also wrote the camera-based landing pad detector. It fits the pad's printed rings on floor-projected edge points and accepts a fix only when at least two rings share a centre. I also handled the flight-day checks.",
         ],
-        photos: [],
+        photos: [
+          {
+            src: '/assets/photos/navless-sitl-lap.png',
+            title: 'A scored lap in the SITL harness',
+            caption: "One autonomous lap of the DroneHacks course, no GPS, flown by the team's unmodified ROS 2 code in my Gazebo + PX4 harness. The scoreboard tracks each checkpoint, the closest wall pass and the landing error.",
+            date: '2026',
+            credit: '',
+            alt: 'Top-down dark map of the drone course with white wall segments, a blue flight path winding through five checkpoints, a landing pad ringed in orange, and a status bar reading landed 6.6 cm from the pad.',
+            link: 'https://github.com/bryanph4m/Navless',
+          },
+        ],
       },
       {
         heading: 'Result',
@@ -341,7 +447,16 @@ export const projects = [
         photos: [],
       },
     ],
-    photos: [],
+    photos: [
+      {
+        src: '/assets/photos/navless-airframe.png',
+        title: 'The Sky-Beta airframe',
+        caption: 'CAD of the Sky-Beta quadcopter airframe that carried the autonomy stack.',
+        date: '2026',
+        credit: '',
+        alt: 'Isometric CAD render of a grey X-frame quadcopter with four motors, an orange-faced electronics stack in the centre, and a sensor module underneath.',
+      },
+    ],
   },
   {
     // REVIEW: drafted from the résumé (re-read 2026-09-02), the only source —
@@ -537,22 +652,53 @@ export const research = {
       // the subsection lead; the vehicle → flight pipeline in one line
       lead: 'SolidWorks airframe → SimScale CFD → an active tilt/roll control system for a high-powered model rocket.',
       // full-sentence attribution the simple mode appends to the lead
-      credit: 'Built at Mission College as a Design & Manufacturing Engineering intern.',
+      credit: 'Built at Mission College as a Design & Manufacturing Engineering intern on a four-student team.',
       // Extended Research prose for the simple/recruiter mode ONLY. The simple mode
       // renders this as the subsection body after the lead; the desk blueprint never
       // reads it and keeps to `lead`/`credit` plus the per-sheet notes below.
       // Structure: an array of paragraph strings, one string per paragraph. Leave
       // empty to render just the lead. Sourced from the Avionics-Bay project README
       // (github.com/Thrust-Stack/Avionics-Bay).
+      // REVIEW: reconciled 2026-12-18 with the author's portfolio slideshow, which
+      // the author confirmed is up to date: four servo-driven canards (not a
+      // mirrored pair), a 915 MHz LoRa downlink, the Raspberry Pi removed on Jul 27,
+      // flight ready Jul 31, Aug 1 and 15 launches cancelled, launch planned for
+      // 01/02/27.
+      // TODO: the slideshow's signal path shows the ESP32 as the COMPUTE stage
+      // (roll 0°/s on board), while the prose below (from the README) runs the loop
+      // hardware-in-the-loop on a laptop. Confirm which is current and fix this
+      // paragraph and the 'control' sheet to match.
       extended: [
         'This is the avionics and control side of the tilt/roll-control rocket, an active system that keeps the airframe from spinning up in flight. Most rockets pick up roll from tiny fin misalignments, and left alone that roll builds through boost. The vehicle carries movable canards that deflect to generate a roll moment, and the job of the avionics bay is to read how fast the airframe is rolling and drive those canards to hold it near zero roll rate through boost and coast. It is built to fly on an AeroTech H219.',
-        'The bay runs on an ESP32 that handles both the sensors and the actuators. There is an IMU for angular rate and acceleration, a barometric altimeter for altitude, and a GPS, plus the two mirrored canard servos and an optional LoRa radio for telemetry. A Raspberry Pi 5 takes care of onboard camera capture. Instead of closing the whole loop on the ESP32, I run it hardware-in-the-loop: the board streams sensor data out at a fixed rate, a Python controller on a laptop works out the canard deflection, and the command comes back to the ESP32 to move the servos. That kept the flight code quick to iterate on and easy to log.',
-        'The flight controller estimates roll rate with a Kalman filter and fuses GPS, accelerometer, and barometer readings to track vertical velocity. It schedules its gain against that velocity so control authority scales with dynamic pressure rather than overreacting at low speed, and it only commands the canards when altitude, tilt, and telemetry freshness all check out, falling back to neutral otherwise. A second, more aggressive controller exists for restrained bench testing and deliberately skips the flight safety gates. At the moment roll control is the part that is actually implemented and tested on the bench. Tilt is estimated from the accelerometer but not yet actively controlled, and the rocket has not flown under power, so validating the loop in flight is the next step. The airframe and bay are modeled in SolidWorks.',
+        'The bay runs on an ESP32 that handles both the sensors and the actuators. There is an IMU for angular rate and acceleration, a barometric altimeter for altitude, and a GPS, plus the four canard servos and a 915 MHz LoRa radio that downlinks telemetry to the ground station. An earlier build also carried a Raspberry Pi 5 for onboard camera capture, which came out on July 27. Instead of closing the whole loop on the ESP32, I run it hardware-in-the-loop: the board streams sensor data out at a fixed rate, a Python controller on a laptop works out the canard deflection, and the command comes back to the ESP32 to move the servos. That kept the flight code quick to iterate on and easy to log.',
+        'The flight controller estimates roll rate with a Kalman filter and fuses GPS, accelerometer, and barometer readings to track vertical velocity. It schedules its gain against that velocity so control authority scales with dynamic pressure rather than overreacting at low speed, and it only commands the canards when altitude, tilt, and telemetry freshness all check out, falling back to neutral otherwise. A second, more aggressive controller exists for restrained bench testing and deliberately skips the flight safety gates. At the moment roll control is the part that is actually implemented and tested on the bench. Tilt is estimated from the accelerometer but not yet actively controlled, and the rocket has not flown under power, so validating the loop in flight is the next step. The vehicle was flight ready on July 31. The launches planned for August 1 and 15 were cancelled, and the next is planned for January 2, 2027. The airframe and bay are modeled in SolidWorks.',
       ],
       // Simple-mode-only figures for this entry's intro (rendered after the
       // lead, like `extended`). Per-page desk polaroids live on `sheets[].photos`
       // below, not here. Same entry shape documented at the top of this file.
-      photos: [],
+      photos: [
+        {
+          slides: [
+            {
+              src: '/assets/photos/rocket-airframe.jpg',
+              title: 'The airframe',
+              caption: 'The assembled airframe laid out beside its avionics, with the Raspberry Pi, radio boards, and servo being bench tested against live telemetry and the SolidWorks model.',
+              date: '2026',
+              credit: '',
+              alt: 'A model rocket airframe with its nose cone laid diagonally across a round table, surrounded by a Raspberry Pi, breadboarded electronics and a servo, with a monitor and laptops showing flight code, telemetry, and a SolidWorks model of the rocket.',
+              link: 'https://abgsccc-website.vercel.app/',
+            },
+            {
+              src: '/assets/photos/rocket-labelled-build.jpg',
+              title: 'The built airframe',
+              caption: 'The assembled rocket, labelled: ogive nose cone, reinforced tube, the servo fin can with its NACA 0012 airfoil canards, and the static fin can with NACA 0012 airfoil fins.',
+              date: '2026',
+              credit: '',
+              alt: 'A black and grey rocket held upright in a classroom, with hand-lettered labels pointing to the nose cone, reinforced tube, servo fin can, airfoil canards, static fin can and airfoil fins.',
+            },
+          ],
+        },
+      ],
       // Per-sheet `sub`/`lead`/`notes` are the desk blueprint's copy (desk mode reads
       // only those; see src/documents/content/research.js). Each sheet's `extended`
       // is longer-form prose for the simple/recruiter mode ONLY — the simple mode
@@ -569,19 +715,28 @@ export const research = {
           lead: 'objective: structural integrity with active tilt/roll control on board.',
           notes: [],
           extended: [
-            'This is the vehicle the whole program is built around, a high-powered model rocket from Thrust-Stack meant to fly on an AeroTech H219 and stay pointed straight instead of spinning up under thrust. The airframe pairs fixed airfoil fins at the tail with two movable canards up near the nose, and those canards are the only surfaces the system actually drives. I modeled the full rocket in SolidWorks: the body tubes, nose cone, and couplers, the top and bottom avionics bay plates, and the mechanical bits around them like the servo mounts, bearings, the static fin and lower bearing mount, and a fin jig for repeatable alignment. The bay also carries a Raspberry Pi 5 and a Pi Camera Module 3 on their own mount for onboard video. The real motor is left out of the model and stands in as an inert fake-motor part used only for mass and fit, since the project keeps no thrust curve on hand. Despite the tilt-and-roll name, the built vehicle only actively controls roll for now, with tilt read off the accelerometer but not yet driven.',
+            'This is the vehicle the whole program is built around, a high-powered model rocket from Thrust-Stack meant to fly on an AeroTech H219 and stay pointed straight instead of spinning up under thrust. The airframe pairs fixed airfoil fins at the tail with four servo-driven canards further forward, and those canards are the only surfaces the system actually drives. I modeled the full rocket in SolidWorks: the body tubes, nose cone, and couplers, the top and bottom avionics bay plates, and the mechanical bits around them like the servo mounts, bearings, the static fin and lower bearing mount, and a fin jig for repeatable alignment. An earlier build also carried a Raspberry Pi 5 and a Pi Camera Module 3 on their own mount for onboard video. The Pi came out on July 27. The real motor is left out of the model and stands in as an inert fake-motor part used only for mass and fit, since the project keeps no thrust curve on hand. Despite the tilt-and-roll name, the built vehicle only actively controls roll for now, with tilt read off the accelerometer but not yet driven.',
           ],
-          photos: [
+          photos: [{ slides: [
             {
-              src: '/assets/photos/rocket-airframe.jpg',
-              title: 'The airframe',
-              caption: 'The assembled airframe laid out beside its avionics, with the Raspberry Pi, radio boards, and servo being bench tested against live telemetry and the SolidWorks model.',
+              src: '/assets/photos/rocket-cutaway.jpg',
+              title: 'Vehicle architecture',
+              caption: 'Section view of the SolidWorks airframe, tail to nose: stabilizing fins, parachute bay, canard fin can and avionics bay. A fin can spins on bearings so the structure avoids an adverse roll moment.',
               date: '2026',
               credit: '',
-              alt: 'A model rocket airframe with its nose cone laid diagonally across a round table, surrounded by a Raspberry Pi, breadboarded electronics and a servo, with a monitor and laptops showing flight code, telemetry, and a SolidWorks model of the rocket.',
-              link: 'https://abgsccc-website.vercel.app/',
+              alt: 'Side section view of the rocket CAD model, showing the internal tubes, the fin can at the tail, the canard section in the middle and the long nose cone at the right.',
             },
-          ],
+            {
+              // TODO: name the three parts in the caption if you want them called
+              // out. The slideshow shows them without labels.
+              src: '/assets/photos/rocket-airframe-parts.png',
+              title: 'Parts from the 22-part assembly',
+              caption: 'Three of the parts I modeled in SolidWorks for the airframe, starting with the nose cone. The full assembly runs from body tubes and couplers to servo mounts, canard shaft bearings and a fin jig, at 1.0+ cal of stability.',
+              date: '2026',
+              credit: '',
+              alt: 'Three CAD parts side by side: a black ogive nose cone, a black cylindrical tube section with round holes, and a grey octagonal ring with four slots.',
+            },
+          ] }],
         },
         {
           id: 'cfd',
@@ -598,7 +753,32 @@ export const research = {
           extended: [
             'Before anything got fabricated, the airframe went through CFD to check that the aerodynamics held up. The repo keeps a dedicated CFD variant of the SolidWorks assembly, cleaned up and exported to STEP so it drops into the solver without the mechanical detail that would choke a mesh, and the motor is stubbed out with an inert fake-motor part so it still contributes mass and fit without standing in as a real thrust source. I ran the aerodynamic work in SimScale. The point was to understand how the airframe and canards sit in the flow before committing to cut parts, so the fin and canard geometry could be settled on the model rather than discovered on the pad.',
           ],
-          photos: [],
+          photos: [{ slides: [
+            {
+              src: '/assets/photos/rocket-cfd-velocity.jpg',
+              title: 'SimScale velocity field',
+              caption: 'Velocity magnitude around the rocket in SimScale, one of the 162 CFD runs.',
+              date: '2026',
+              credit: '',
+              alt: 'SimScale screenshot with the simulation tree and filter panel on the left and the rocket on the right, coloured by velocity magnitude in a pale yellow flow field.',
+            },
+            {
+              src: '/assets/photos/rocket-roll-authority-curves.jpg',
+              title: 'Roll authority by canard deflection',
+              caption: 'Rotational acceleration against vertical velocity, one curve per canard deflection from 0.55° to 9.90°, across 33–113 m/s.',
+              date: '2026',
+              credit: '',
+              alt: 'Line chart titled Vertical Velocity vs Rotational Acceleration, with about eighteen coloured curves rising steeply from 40 to 110 m/s, one per canard angle.',
+            },
+            {
+              src: '/assets/photos/rocket-roll-authority-surface.jpg',
+              title: 'Modeled actuation response',
+              caption: 'The sweep as a surface, fit by α_roll ≈ 0.03338·V²·δ (R² ≈ 0.99917), predicting 14 to 4188 deg/s². Roll authority scales with dynamic pressure and linearly with deflection, which informed servo sizing and gain scheduling.',
+              date: '2026',
+              credit: '',
+              alt: 'Blue 3D surface plot rising in a curved wedge, with coloured data points from the CFD runs scattered across it.',
+            },
+          ] }],
         },
         {
           id: 'control',
@@ -610,9 +790,18 @@ export const research = {
             'Components integrated in the vehicle without compromising structure',
           ],
           extended: [
-            'The control system is what makes the rocket active, and it runs hardware-in-the-loop rather than closing everything on the board. The ESP32 streams sensor frames over USB serial at 115200, tagging IMU data at 20 Hz and ground-zeroed altitude at 10 Hz while passing the GPS NMEA through untouched. On the laptop, a logger called GPSReader records all of it to SQLite and rebroadcasts the packets on a local UDP port; the controller listens there, computes a canard angle, and sends back a short ROLL command on a second UDP port, which GPSReader relays to the board over the serial link it already owns. The ESP32 takes that single signed angle and drives both mirrored canards around a 90 degree neutral with direct PWM, clamped to plus or minus 15 degrees of travel. The flight controller keeps its own command tighter, near 7.5 degrees, and scales that authority with speed so it is not overreacting at low dynamic pressure. There is no hardware arm switch or pyro interlock anywhere in the firmware, so arming is entirely software gating in the host code, and the canards jump to neutral the instant the board boots.',
+            'The control system is what makes the rocket active, and it runs hardware-in-the-loop rather than closing everything on the board. The ESP32 streams sensor frames over USB serial at 115200, tagging IMU data at 20 Hz and ground-zeroed altitude at 10 Hz while passing the GPS NMEA through untouched. On the laptop, a logger called GPSReader records all of it to SQLite and rebroadcasts the packets on a local UDP port; the controller listens there, computes a canard angle, and sends back a short ROLL command on a second UDP port, which GPSReader relays to the board over the serial link it already owns. The ESP32 takes that single signed angle and drives the canard servos around a 90 degree neutral with direct PWM, clamped to plus or minus 15 degrees of travel. The flight controller keeps its own command tighter, near 7.5 degrees, and scales that authority with speed so it is not overreacting at low dynamic pressure. There is no hardware arm switch or pyro interlock anywhere in the firmware, so arming is entirely software gating in the host code, and the canards jump to neutral the instant the board boots.',
           ],
-          photos: [],
+          photos: [
+            {
+              src: '/assets/photos/rocket-avionics.jpg',
+              title: 'Integrated avionics',
+              caption: 'The avionics on one perfboard, labelled: accelerometer and gyroscope, microSD card reader, Heltec v4 controller, ESP32 controller, BMP585 altimeter and GPS.',
+              date: '2026',
+              credit: '',
+              alt: 'A hand holding a perfboard covered in small sensor and controller boards, wired together, with hand-lettered labels naming each one.',
+            },
+          ],
         },
       ],
     },
@@ -639,7 +828,47 @@ export const research = {
       extended: [
         "I work in UCLA's Warlaumont Emergence of Communication Lab, which studies how human infants develop vocal communication, through computational models and through day-long audio recordings of children in their everyday settings. For the lab I built a wireless remote, a XIAO ESP32-C3 talking ESP-NOW, that controls recording and privacy mode on the head-mounted and tripod cameras. Commands are scheduled, and each camera acknowledges its own, which keeps the recordings synchronized. I designed the PCB in KiCad with the buttons on deep-sleep wake pins, for an estimated battery life of about 300 days on a 500 mAh LiPo, and a two-part PETG enclosure in SolidWorks with recessed, captive buttons. It follows the lab's goal of keeping its hardware as cheap and easy to reproduce as possible.",
       ],
-      photos: [],
+      // The enclosure, SolidWorks PCB and base figures are the author's portfolio
+      // slideshow's. The KiCad figure was plotted from the author's own
+      // wireless-remote.kicad_pcb (front and back copper, silkscreen, board edge).
+      photos: [
+        {
+          slides: [
+            {
+              src: '/assets/photos/remote-enclosure.png',
+              title: 'The enclosure',
+              caption: 'The two-part PETG enclosure, assembled in SolidWorks, with the record and privacy buttons recessed into the lid.',
+              date: '2026',
+              credit: '',
+              alt: 'Isometric CAD render of a dark grey square box with rounded corners, a round red button and a small square button set into its face.',
+            },
+            {
+              src: '/assets/photos/remote-base.png',
+              title: 'The base',
+              caption: 'The base, the lower half of the two-part PETG enclosure.',
+              date: '2026',
+              credit: '',
+              alt: 'Isometric CAD render of an open dark grey tray with rounded corners and raised internal ribs.',
+            },
+            {
+              src: '/assets/photos/remote-pcb-kicad.png',
+              title: 'PCB layout in KiCad',
+              caption: 'The 41.5 × 43.5 mm two-layer board: the XIAO ESP32-C3 (U1), two TE switches (SW1, SW2) on deep-sleep wake pins, and the JST-PH battery connector (J1).',
+              date: '2026',
+              credit: '',
+              alt: 'KiCad PCB layout on a dark background: a rectangular board outline with the XIAO module pads at the top, two switch footprints on either side and a battery connector at the bottom, joined by red copper traces.',
+            },
+            {
+              src: '/assets/photos/remote-pcb-solidworks.jpg',
+              title: 'The board in SolidWorks',
+              caption: 'The populated PCB brought into SolidWorks, so the enclosure could be modeled around the real parts.',
+              date: '2026',
+              credit: '',
+              alt: 'Isometric CAD render of a green circuit board with the XIAO ESP32-C3 module, two push buttons on its edges and a white battery connector.',
+            },
+          ],
+        },
+      ],
     },
   ],
 }

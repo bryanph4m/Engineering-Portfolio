@@ -387,6 +387,18 @@
   font-size: 18px;
   line-height: 1.3;
 }
+/* A section ends below its own figures, so floats never drift into the next
+   section or past the article. A project detail block or research sheet holds
+   its own figures (flow-root) without clearing the section-level figure beside
+   it, which would leave a gap. */
+.wiki__section::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+.wiki__block {
+  display: flow-root;
+}
 .wiki__section p {
   margin: 0 0 12px;
 }
@@ -497,6 +509,43 @@
   border: 1px solid var(--wiki-border-light);
   background: var(--wiki-bg);
 }
+/* Slideshow figure (an entry with `slides`): only the current slide is laid
+   out, so the frame is exactly as tall as what it shows, with no empty band
+   under a short image. */
+.wiki__slides {
+  cursor: zoom-in;
+}
+.wiki__slide[aria-hidden='true'] {
+  display: none;
+}
+.wiki__slide-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--wiki-muted);
+  font-size: 12px;
+}
+.wiki__slide-btn--next {
+  order: 2;
+}
+.wiki__slide-nav button {
+  min-width: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--wiki-border);
+  background: var(--wiki-bg);
+  color: var(--wiki-link);
+  font-size: 16px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.wiki__slide-nav button:hover {
+  border-color: var(--wiki-link);
+}
+.wiki__slide-nav button:focus-visible {
+  outline: 1px solid var(--wiki-link);
+  outline-offset: 1px;
+}
 /* Placeholder shown until the image file is dropped in (or if it fails). */
 .wiki__figure-ph {
   display: flex;
@@ -511,29 +560,34 @@
   letter-spacing: 1px;
   text-transform: uppercase;
 }
-/* A figure whose photo links out (photo.link in src/content/portfolio.js). The
-   anchor wraps only the image, so it hugs it exactly: block-level, no text
-   decoration to inherit, and a hover that dims the photo a touch and warms the
-   thumb border to the link colour — enough to read as clickable without turning
-   a photo into a button. */
-.wiki__figure-link {
+/* The thumbnail image is a button that opens the expanded view (WikiFigure).
+   Stripped to hug the image exactly, with a hover that dims the photo a touch
+   and warms the thumb border to the link colour, enough to read as clickable. */
+.wiki__figure-zoom {
   display: block;
-  cursor: pointer;
-  text-decoration: none;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
 }
-.wiki__figure-link:hover {
-  text-decoration: none;
+/* A photo's outbound link (photo.link), shown under its caption. */
+.wiki__figure-out {
+  display: block;
+  margin-top: 2px;
+  color: var(--wiki-link);
+  font-size: 12px;
 }
-.wiki__figure-link .wiki__figure-img,
-.wiki__figure-link .wiki__figure-ph {
+.wiki__figure-zoom .wiki__figure-img,
+.wiki__figure-zoom .wiki__figure-ph {
   transition: opacity 120ms ease, border-color 120ms ease;
 }
-.wiki__figure-link:hover .wiki__figure-img,
-.wiki__figure-link:hover .wiki__figure-ph {
+.wiki__figure-zoom:hover .wiki__figure-img,
+.wiki__figure-zoom:hover .wiki__figure-ph {
   opacity: 0.85;
   border-color: var(--wiki-link);
 }
-.wiki__figure-link:focus-visible {
+.wiki__figure-zoom:focus-visible {
   outline: 1px solid var(--wiki-link);
   outline-offset: 1px;
 }
@@ -542,6 +596,83 @@
   padding: 6px 4px 2px;
   line-height: 1.4;
   color: var(--wiki-muted);
+}
+
+/* Expanded view: a native modal <dialog> holding the image and its caption.
+   Padding is 0 so the dialog box IS the frame; a click on the dimmed backdrop
+   targets the dialog element itself, which is how WikiFigure closes it. */
+.wiki__lightbox {
+  width: fit-content;
+  max-width: 94vw;
+  max-height: 94vh;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--wiki-border);
+  background: var(--wiki-panel);
+  color: var(--wiki-text);
+  font-family: var(--wiki-chrome-font);
+  font-size: 14px;
+}
+.wiki__lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+}
+.wiki__lightbox-stage {
+  position: relative;
+  background: var(--wiki-bg);
+}
+.wiki__lightbox-img {
+  display: block;
+  max-width: 94vw;
+  max-height: 78vh;
+  width: auto;
+  height: auto;
+}
+/* The caption never widens the frame: it takes the image's width and wraps. */
+.wiki__lightbox .wiki__figure-cap {
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 8px 40px 10px 12px;
+}
+.wiki__lightbox-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 56px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wiki__lightbox-arrow:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+.wiki__lightbox-arrow--prev {
+  left: 0;
+}
+.wiki__lightbox-arrow--next {
+  right: 0;
+}
+.wiki__lightbox-close {
+  position: absolute;
+  right: 6px;
+  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--wiki-border);
+  background: var(--wiki-bg);
+  color: var(--wiki-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wiki__lightbox-arrow:focus-visible,
+.wiki__lightbox-close:focus-visible {
+  outline: 2px solid var(--wiki-link);
+  outline-offset: -2px;
 }
 .wiki__figure-title {
   display: block;
@@ -1085,8 +1216,8 @@
   .wiki * {
     scroll-behavior: auto !important;
   }
-  .wiki__figure-link .wiki__figure-img,
-  .wiki__figure-link .wiki__figure-ph {
+  .wiki__figure-zoom .wiki__figure-img,
+  .wiki__figure-zoom .wiki__figure-ph {
     transition: none;
   }
 }
