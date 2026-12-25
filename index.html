@@ -4,28 +4,43 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
-    <title>Bryan Pham - Portfolio</title>
-    <meta
-      name="description"
-      content="Portfolio of Bryan Pham — mechanical engineering, rocketry, and AI."
-    />
+    <!-- The build replaces this title with each page's own title, description,
+         canonical link and link-preview text (tools/prerender.jsx). -->
+    <title>Portfolio</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Link previews. The image has to be an absolute URL. -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://bryan-pham-portfolio.vercel.app/" />
-    <meta property="og:title" content="Bryan Pham - Portfolio" />
-    <meta
-      property="og:description"
-      content="Portfolio of Bryan Pham — mechanical engineering, rocketry, and AI."
-    />
-    <meta property="og:image" content="https://bryan-pham-portfolio.vercel.app/assets/photos/rocket-airframe.jpg" />
-    <meta property="og:image:width" content="1000" />
-    <meta property="og:image:height" content="1250" />
-    <meta property="og:image:alt" content="A model rocket airframe laid across a table beside its avionics and laptops." />
+    <meta property="og:image" content="https://bryanpham.us/assets/og-rocket.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A model rocket airframe laid across a table beside its avionics." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Links used to look like /#/projects/navless. Send them to /projects/navless,
+      // including one pasted into a tab that is already on the site.
+      const oldLink = () => {
+        if (location.hash.startsWith('#/')) location.replace(location.origin + location.hash.slice(1))
+      }
+      oldLink()
+      addEventListener('hashchange', oldLink)
+
+      // The saved Appearance settings, before the first paint. useAppearance in
+      // SimpleMode.jsx owns them after that.
+      let saved = null
+      try { saved = JSON.parse(localStorage.getItem('wiki:appearance')) } catch {}
+      const { text = 'standard', width = 'standard', color } = saved ?? {}
+      const dark = color === 'dark' || (color !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+      Object.assign(document.documentElement.dataset, { textSize: text, width, color: dark ? 'dark' : 'light' })
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Start a prerendered page where useRoute in SimpleMode.jsx will put it: at the
+      // spot it was left at, or the section in its address.
+      if (history.state?.y != null) scrollTo(0, history.state.y)
+      else document.getElementById(location.pathname.split('/')[2])?.scrollIntoView()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

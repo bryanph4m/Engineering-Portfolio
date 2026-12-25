@@ -35,8 +35,8 @@ Report each mismatch as a drift item.
 - Grep `src/simple/` for content-shaped string literals: names, orgs, project
   names, claims, dates, URLs. Presentation strings (ARIA labels, UI labels) are
   fine; facts are not. Flag anything factual not read from `src/content/portfolio.js`.
-- Known accepted exception: `index.html` `<title>`/meta description (static by
-  design, see README).
+- Known accepted exceptions: the link-preview image tags in `index.html` and the site
+  address in `tools/prerender.jsx` (see README).
 - The 3D desk (`src/desk/`, `src/documents/`, `src/ui/`) is disconnected: skip it.
 
 ## 4. The site reads the shared file

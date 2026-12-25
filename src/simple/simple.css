@@ -593,6 +593,10 @@ html:has(.wiki) {
   border: 0;
   background: none;
 }
+/* One image is short enough to sit in the text, beside a tall infobox. */
+.wiki__figure--gallery:has(> .wiki__slide:only-of-type) {
+  clear: left;
+}
 .wiki__figure--gallery .wiki__slide {
   --r: calc(var(--w) / var(--h));
   flex: var(--r) 1 calc(var(--r) * 170px);
@@ -1270,11 +1274,25 @@ html:has(.wiki__lightbox) {
   margin: 0;
 }
 
+/* The resume is a link card on a phone and an embedded PDF elsewhere (see
+   ResumePreview). A phone here is a touch screen with a short side under 900px. */
+.wiki__phone-only {
+  display: none;
+}
+@media (pointer: coarse) and (max-width: 899px), (pointer: coarse) and (max-height: 899px) {
+  .wiki__phone-only {
+    display: block;
+  }
+  .wiki__not-phone {
+    display: none;
+  }
+}
+
 /* ---- appearance panel ------------------------------------------------ */
 /* Wikipedia's Appearance menu: a panel docked on the far side of the article,  */
 /* shown and hidden by the header toggle. The article reflows beside it instead */
 /* of being overlapped by it (see the grid at the top of this file). Every      */
-/* setting is a `data-` attribute on the `.wiki` root: see the                  */
+/* setting is a `data-` attribute on <html>: see the                            */
 /* `data-text-size` / `data-width` / `data-color` rules underneath.             */
 .wiki--appearance-open {
   --wiki-aside-w: 244px;
@@ -1328,15 +1346,15 @@ html:has(.wiki__lightbox) {
 }
 
 /* Text size — Wikipedia's small / standard / large steps. */
-.wiki[data-text-size='small'] {
+:root[data-text-size='small'] .wiki {
   --wiki-article-size: 14px;
 }
-.wiki[data-text-size='large'] {
+:root[data-text-size='large'] .wiki {
   --wiki-article-size: 18px;
 }
 
 /* Width — 'wide' lets the article, its text and the header fill the window. */
-.wiki[data-width='wide'] {
+:root[data-width='wide'] .wiki {
   --wiki-article-max: 100vw;
   --wiki-measure: none;
   --wiki-page-max: 100%;
@@ -1346,7 +1364,7 @@ html:has(.wiki__lightbox) {
    attribute always carries a resolved light/dark (never 'automatic'): the
    'Automatic' setting is resolved against prefers-color-scheme in JS, so there
    is exactly one place a theme is decided. */
-:root:has(.wiki[data-color='dark']) {
+:root[data-color='dark'] {
   --wiki-border: #54595d;
   --wiki-border-light: #404244;
   --wiki-bg: #101418;
@@ -1472,6 +1490,9 @@ html:has(.wiki__lightbox) {
     margin-left: 0;
     padding: 2px clamp(16px, 4vw, 24px);
   }
+  .wiki:not(.wiki--nav-open) .wiki__side {
+    display: none;
+  }
   .wiki__nav {
     display: flex;
     gap: 24px;
@@ -1489,11 +1510,6 @@ html:has(.wiki__lightbox) {
   }
   .wiki__figure-ph {
     aspect-ratio: 5 / 4; /* wider placeholder reads better when unfloated */
-  }
-  /* No inline PDF viewer on this tier — the article shows a link card instead
-     (ResumePreview in SimpleMode.jsx), which wants no fixed frame height. */
-  .wiki__pdf--linked {
-    padding: 0;
   }
 }
 

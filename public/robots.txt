@@ -1,6 +1,4 @@
-# Personal portfolio — everything here is meant to be found.
-# There are no private, admin, or staging routes on this site: it is a single
-# static page with two client-rendered modes (desk / simple) and no server.
+# Personal portfolio. Everything here is meant to be found.
 User-agent: *
 Allow: /
 

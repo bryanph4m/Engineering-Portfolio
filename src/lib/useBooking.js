@@ -90,7 +90,7 @@ export function useBooking() {
         body: JSON.stringify({ name, email, slotStart: selectedSlot }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Something went wrong — try again.')
+      if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.')
       setConfirmation(data)
     } catch (err) {
       setError(err.message)

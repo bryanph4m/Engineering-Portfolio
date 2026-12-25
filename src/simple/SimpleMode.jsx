@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
+} from 'react'
 import { flushSync } from 'react-dom'
 import {
   mainPage, profile, projects, research, resume, contact, sections, disciplineLabels,
 } from '../content/portfolio'
-import { IS_MOBILE } from '../lib/quality'
 import ContactBooking from './ContactBooking'
 import '@fontsource/libertinus-serif/latin-400.css'
 import './simple.css'
@@ -15,24 +16,29 @@ import './simple.css'
  * column with the site nav and the article's Contents, a sans-serif article with
  * serif h1/h2, underlined headers and plain blue hyperlinks. The page itself
  * scrolls; the header and the left column are sticky.
+ *
+ * The build renders every address to static HTML (tools/prerender.jsx), which React
+ * then takes over, so the first render must not depend on the browser: no window
+ * size, date or saved setting. What does depend on them waits for useHydrated.
  */
 
 /* ------------------------------------------------------------------ */
-/* Routes: #/ is the Main Page, #/projects an article, and             */
-/* #/projects/navless a section of it.                                 */
+/* Routes: / is the Main Page, /projects an article, and               */
+/* /projects/navless a section of it.                                  */
 /* ------------------------------------------------------------------ */
 const hrefTo = (section, anchor) =>
-  `#/${[section === 'main' ? null : section, anchor].filter(Boolean).join('/')}`
+  `/${[section === 'main' ? null : section, anchor].filter(Boolean).join('/')}`
 
-// Addresses that have moved, so links saved before then still land.
+// Addresses that have moved, so links saved before then still land. The build
+// writes a page at each old address too. (index.html turns #/ links into paths.)
 const MOVED = {
   'research/rocket': 'projects/rocket',
   'about/roles': 'about/experience',
   'about/focus': 'about',
 }
 
-function parseHash() {
-  const path = window.location.hash.replace(/^#\/?/, '')
+function parsePath(pathname) {
+  const path = pathname.replace(/^\/|\/$/g, '')
   const [section, anchor = null] = (MOVED[path] ?? path).split('/')
   return sections.some((s) => s.id === section) ? { section, anchor } : { section: 'main', anchor: null }
 }
@@ -52,46 +58,62 @@ function scrollToAnchor(id) {
 
 const saveScroll = () => window.history.replaceState({ y: window.scrollY }, '')
 
+function land({ anchor }) {
+  const y = window.history.state?.y
+  if (y == null) scrollToAnchor(anchor)
+  else window.scrollTo(0, y)
+}
+
 /**
- * The current route, following the address bar. Every history entry remembers how
+ * The current route, following the address bar, and `go` to change it. Every history entry remembers how
  * far down it was scrolled, so Back, Forward and refresh return to that spot; a
  * link followed or pasted for the first time has none and goes to its section.
  * (The browser can't do this itself: it would scroll before the article changes.)
  */
-function useRoute() {
-  const [route, setRoute] = useState(parseHash)
+function useRoute(path) {
+  const [route, setRoute] = useState(() => parsePath(path))
+  const timer = useRef()
+  const follow = () => {
+    clearTimeout(timer.current)
+    const next = parsePath(window.location.pathname)
+    flushSync(() => setRoute(next))
+    land(next)
+    // Carry on tabbing from the place the link led to.
+    const target = document.getElementById(next.anchor) ?? document.querySelector('.wiki__main')
+    target.focus({ preventScroll: true })
+  }
+  const go = (to) => {
+    if (to === window.location.pathname) return scrollToAnchor(route.anchor)
+    saveScroll()
+    window.history.pushState(null, '', to)
+    follow()
+  }
   useEffect(() => {
-    let timer
-    const land = ({ anchor }) => {
-      const y = window.history.state?.y
-      if (y == null) scrollToAnchor(anchor)
-      else window.scrollTo(0, y)
-    }
-    const onHash = () => {
-      clearTimeout(timer)
-      const next = parseHash()
-      flushSync(() => setRoute(next))
-      land(next)
-      // Carry on tabbing from the place the link led to.
-      const target = document.getElementById(next.anchor) ?? document.querySelector('.wiki__main')
-      target.focus({ preventScroll: true })
-    }
     const onScroll = () => {
-      clearTimeout(timer)
-      timer = setTimeout(saveScroll, 150)
+      clearTimeout(timer.current)
+      timer.current = setTimeout(saveScroll, 150)
     }
     window.history.scrollRestoration = 'manual'
-    land(parseHash())
-    window.addEventListener('hashchange', onHash)
+    // Show the current address of a page reached by an old one.
+    const { pathname, search } = window.location
+    const now = hrefTo(route.section, route.anchor)
+    if (pathname !== now) window.history.replaceState(window.history.state, '', now + search)
+    // A frame later, when the parts that wait for useHydrated are in place too.
+    const frame = requestAnimationFrame(() => land(route))
+    window.addEventListener('popstate', follow)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
-      clearTimeout(timer)
-      window.removeEventListener('hashchange', onHash)
+      cancelAnimationFrame(frame)
+      clearTimeout(timer.current)
+      window.removeEventListener('popstate', follow)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [])
-  return route
+  }, []) // once, for the address the page opened at
+  return [route, go]
 }
+
+/** False in the prerendered HTML and while React takes it over, then true. */
+const useHydrated = () => useSyncExternalStore(() => () => {}, () => true, () => false)
 
 /** Render nodes inline as "x, y, and z" (nodes, not strings). */
 function InlineList({ items }) {
@@ -319,9 +341,14 @@ function Below({ photos }) {
   return photos?.filter((p) => p.layout).map((p, i) => <WikiFigure key={i} photo={p} />)
 }
 
-/** An entry's infobox image: its first photo, or the first of a gallery, which
- *  then also shows in full below the text. */
+/** An entry's infobox image: its first photo, or the first of a gallery... */
 const leadPhoto = (photos) => (photos?.[0]?.layout === 'gallery' ? photos[0].slides[0] : photos?.[0])
+
+/** ...and the photos left to show under the text, without that one. */
+function restOf([first, ...rest] = []) {
+  const slides = first?.layout === 'gallery' ? first.slides.slice(1) : []
+  return slides.length ? [{ ...first, slides }, ...rest] : rest
+}
 
 /** The first `n` sentences of a paragraph, word for word. */
 const sentences = (text, n) => text.split(/(?<=[.!?]) (?=[A-Z])/).slice(0, n).join(' ')
@@ -428,46 +455,46 @@ const repoLink = (url) => url && <OutLink href={url}>{new URL(url).pathname.slic
  * children as a real fallback instead of a blank box; the download link above
  * the frame is always there regardless.
  *
- * Mobile skips the embed entirely and offers the card below instead. This is
- * not a size or taste judgement — it is that phone browsers have no inline PDF
- * viewer to embed into: iOS Safari and Android Chrome both refuse to render a
- * plugin-type `<object>`, and (the part that actually bites) they refuse
- * *silently*, painting an empty box without ever falling through to the child
- * content that exists for exactly this case. So the fallback cannot be left to
- * the browser to trigger — on the tier where it is always needed, it must be
- * chosen up front. Tapping through hands the file to the OS viewer, which is
- * where a phone reads a PDF well anyway.
+ * Phones get a link card instead. iOS Safari and Android Chrome have no inline PDF
+ * viewer and refuse *silently*, painting an empty box without falling through to
+ * the children, so the choice can't be left to the browser. Both are in the page
+ * and simple.css shows one (`wiki__phone-only`, `wiki__not-phone`): the static HTML
+ * is the same file for every device. A hidden `<object>` doesn't load its PDF.
  */
 function ResumePreview() {
-  if (IS_MOBILE) {
-    return (
-      <div className="wiki__pdf wiki__pdf--linked">
+  return (
+    <>
+      <div className="wiki__pdf wiki__phone-only">
         <div className="wiki__pdf-fallback">
-          <p>The resume is a PDF — phone browsers open it in their own viewer.</p>
+          <p>The resume is a PDF. Phone browsers open it in their own viewer.</p>
           <a className="wiki__download" href={resume.pdf} target="_blank" rel="noopener noreferrer">
             Open resume (PDF) ↗
           </a>
         </div>
       </div>
-    )
-  }
-  return (
-    <div className="wiki__pdf">
-      <object
-        className="wiki__pdf-frame"
-        data={`${resume.pdf}#view=FitH`}
-        type="application/pdf"
-        aria-label={`${resume.name} — resume (PDF)`}
-      >
-        <div className="wiki__pdf-fallback">
-          <p>This browser can&rsquo;t display the PDF inline.</p>
-          <a className="wiki__download" href={resume.pdf} target="_blank" rel="noopener noreferrer">
-            Download resume (PDF) ↗
-          </a>
-        </div>
-      </object>
-    </div>
+      <div className="wiki__pdf wiki__not-phone">
+        <object
+          className="wiki__pdf-frame"
+          data={`${resume.pdf}#view=FitH`}
+          type="application/pdf"
+          aria-label={`${resume.name}, resume (PDF)`}
+        >
+          <div className="wiki__pdf-fallback">
+            <p>This browser can&rsquo;t display the PDF inline.</p>
+            <a className="wiki__download" href={resume.pdf} target="_blank" rel="noopener noreferrer">
+              Download resume (PDF) ↗
+            </a>
+          </div>
+        </object>
+      </div>
+    </>
   )
+}
+
+/** The booking calendar, which starts from today's date and so isn't in the
+ *  prerendered page. */
+function Booking() {
+  return useHydrated() ? <ContactBooking /> : null
 }
 
 /**
@@ -480,6 +507,7 @@ function entrySection(e) {
   return {
     id: e.id,
     heading: name,
+    description: e.summary ?? e.lead,
     infobox: {
       title: name,
       photo: leadPhoto(e.photos),
@@ -494,7 +522,7 @@ function entrySection(e) {
         ['Source', repoLink(e.source ?? e.github?.url)],
       ],
     },
-    photos: e.photos,
+    photos: restOf(e.photos),
     render: () => (e.detail ? (
       <>
         <p className="wiki__meta">{e.summary}</p>
@@ -528,12 +556,14 @@ const EXPERIENCE = resume.sections.find((s) => s.label === 'Experience').entries
 
 /**
  * Article definitions, keyed by section id. Every string here comes straight from
- * the shared portfolio data.
+ * the shared portfolio data. An article's `description`, or a section's own, is what
+ * search results and link previews show under its title.
  */
 function buildArticles() {
   return {
     about: {
       title: 'About',
+      description: sentences(profile.extended[0], 2),
       extended: profile.extended,
       infobox: {
         title: profile.name,
@@ -561,6 +591,7 @@ function buildArticles() {
         {
           id: 'experience',
           heading: 'Experience',
+          description: `${EXPERIENCE.map((e) => `${e.role}, ${e.org}`).join('. ')}.`,
           render: () => (
             <table className="wiki__table">
               <thead>
@@ -585,6 +616,7 @@ function buildArticles() {
 
     projects: {
       title: 'Projects',
+      description: `Projects by ${profile.name}: ${projects.map((p) => p.name ?? p.title).join(', ')}.`,
       lead: (
         <p>
           Selected hardware and software projects. Jump to{' '}
@@ -596,6 +628,7 @@ function buildArticles() {
 
     research: {
       title: 'Research',
+      description: `Research by ${profile.name}: ${research.entries.map((e) => e.title).join(', ')}.`,
       lead: (
         <p>
           Research and lab work. Jump to{' '}
@@ -612,20 +645,16 @@ function buildArticles() {
     // sections from `resume.sections` on its folded sheet.
     resume: {
       title: 'Resume',
-      // "shown below" is only true where the PDF actually embeds, and the lead's
-      // download link would be a second copy of the one on mobile's link card
-      // (ResumePreview) — so on that tier the lead just introduces it and lets
-      // the card carry the single call to action.
-      lead: IS_MOBILE ? (
-        <p>
-          The full resume for <strong>{resume.name}</strong>.
-        </p>
-      ) : (
+      description: `The full resume for ${resume.name}.`,
+      // "shown below" is only true where the PDF actually embeds, and phones have
+      // the download link on their card (ResumePreview).
+      lead: (
         <>
           <p>
-            The full resume for <strong>{resume.name}</strong>, shown below.
+            The full resume for <strong>{resume.name}</strong>
+            <span className="wiki__not-phone">, shown below</span>.
           </p>
-          <p>
+          <p className="wiki__not-phone">
             <a
               className="wiki__download"
               href={resume.pdf}
@@ -643,6 +672,7 @@ function buildArticles() {
 
     contact: {
       title: 'Contact',
+      description: contact.intro,
       // Simple-mode-only lead copy; see `contact.intro` in portfolio.js. The
       // desk's envelope never reads it.
       lead: <p>{contact.intro}</p>,
@@ -664,7 +694,7 @@ function buildArticles() {
         {
           id: 'book-a-meeting',
           heading: 'Book a meeting',
-          render: () => <ContactBooking />,
+          render: () => <Booking />,
         },
       ],
     },
@@ -672,6 +702,28 @@ function buildArticles() {
 }
 
 const ARTICLES = buildArticles()
+
+/** Every address there is, old ones included: the build writes a page for each. */
+export const PATHS = [
+  '/',
+  ...Object.entries(ARTICLES).flatMap(([section, a]) => (
+    [null, ...a.subsections.map((s) => s.id)].map((anchor) => hrefTo(section, anchor))
+  )),
+  ...Object.keys(MOVED).map((old) => `/${old}`),
+]
+
+/** What a page says about itself to browsers, search engines and link previews. */
+export function pageAt(path) {
+  const { section, anchor } = parsePath(path)
+  const article = ARTICLES[section] // none for 'main', which is MainPage
+  const part = article?.subsections.find((s) => s.id === anchor)
+  const heading = part?.heading ?? article?.title
+  return {
+    url: hrefTo(section, anchor),
+    title: heading ? `${heading} - ${profile.name}` : `${profile.name} - Portfolio`,
+    description: part?.description ?? article?.description ?? mainPage.tagline,
+  }
+}
 
 /** The words in a piece of content, for the search index. */
 const NOT_TEXT = ['id', 'section', 'src', 'link', 'source', 'github', 'layout', 'focus', 'specs', 'dwg', 'intro', 'opening', 'photo']
@@ -717,9 +769,9 @@ const SEARCH_INDEX = [
  * Wikipedia's Appearance panel: text size, content width, and colour mode,
  * applied live and remembered across reloads.
  *
- * The settings are data attributes on the `.wiki` root, and simple.css has one
- * rule per value. Dark mode re-points the colour tokens on <html>, because the
- * page itself scrolls and its scrollbar and overscroll need the theme too.
+ * The settings are data attributes on <html>, and simple.css has one rule per
+ * value. A script in index.html sets them before the first paint, because the
+ * prerendered page shows before React runs; this keeps them up to date after that.
  */
 const APPEARANCE_KEY = 'wiki:appearance'
 const APPEARANCE_DEFAULTS = { text: 'standard', width: 'standard', color: 'automatic' }
@@ -751,7 +803,7 @@ function useAppearance() {
   // The OS preference, tracked live so 'Automatic' resolves to a real theme and
   // follows a system change without a reload.
   const [systemDark, setSystemDark] = useState(
-    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches,
   )
 
   useEffect(() => {
@@ -775,8 +827,13 @@ function useAppearance() {
   // always carries a concrete light/dark so the CSS needs no media query.
   const resolvedColor =
     appearance.color === 'automatic' ? (systemDark ? 'dark' : 'light') : appearance.color
+  useEffect(() => {
+    Object.assign(document.documentElement.dataset, {
+      textSize: appearance.text, width: appearance.width, color: resolvedColor,
+    })
+  }, [appearance, resolvedColor])
 
-  return { appearance, set, resolvedColor }
+  return { appearance, set }
 }
 
 // An appearance/contrast glyph on the WikimediaUI 20×20 grid: a ring with its
@@ -980,7 +1037,7 @@ function MainPage() {
  * search results are lists to scan, and the featured photo already has its text
  * beside it, so those get none.
  */
-const PREVIEWED = 'a[href^="#/projects/"], a[href^="#/research/"]'
+const PREVIEWED = 'a[href^="/projects/"], a[href^="/research/"]'
 const NOT_PREVIEWED = '.wiki__toc-list, .wiki__results, .wiki__mp-box--featured > a'
 const PREVIEW_W = 320 // matches .wiki__preview
 
@@ -992,7 +1049,7 @@ function PagePreview() {
     let timer
     let current = null
     const show = (a, y) => {
-      const entry = ENTRIES.get(a.hash.split('/').at(-1))
+      const entry = ENTRIES.get(a.pathname.split('/').at(-1))
       if (!entry || !a.isConnected) return
       // A link broken over two lines has two boxes: use the one being pointed at.
       const boxes = [...a.getClientRects()]
@@ -1092,24 +1149,22 @@ function Article({ article, section, anchor }) {
   )
 }
 
-const HOME_TITLE = document.title // index.html's
-
-export default function SimpleMode() {
-  const { section: active, anchor } = useRoute()
+export default function SimpleMode({ path }) {
+  const [{ section: active, anchor }, go] = useRoute(path)
   const [query, setQuery] = useState('')
   const [resultsOpen, setResultsOpen] = useState(false)
   // Sidebar visibility, toggled by the header hamburger the way Wikipedia's
   // main-menu button works: open by default on desktop, closed on narrow
-  // screens where the hamburger is the primary way into the nav.
-  const [navOpen, setNavOpen] = useState(
-    () => window.matchMedia('(min-width: 800px)').matches,
-  )
+  // screens where the hamburger is the primary way into the nav. simple.css does
+  // the same by itself until the window's width is known here (null).
+  const [navOpen, setNavOpen] = useState(null)
+  useEffect(() => setNavOpen(window.matchMedia('(min-width: 800px)').matches), [])
   // Below Wikipedia's 1120px header breakpoint the search bar collapses to an
   // icon-only button; tapping it expands search across the whole bar.
   const [searchOpen, setSearchOpen] = useState(false)
   // Appearance panel: closed until the header toggle opens it, like Wikipedia's.
   const [appearanceOpen, setAppearanceOpen] = useState(false)
-  const { appearance, set: setAppearance, resolvedColor } = useAppearance()
+  const { appearance, set: setAppearance } = useAppearance()
   const searchInputRef = useRef(null)
 
   // Focus the input when the collapsed (mobile) search expands.
@@ -1123,18 +1178,16 @@ export default function SimpleMode() {
   }
 
   const article = ARTICLES[active] // none for 'main', which is MainPage
-  const heading = article?.subsections.find((s) => s.id === anchor)?.heading ?? article?.title
-  useEffect(() => {
-    document.title = heading ? `${heading} - ${profile.name}` : HOME_TITLE
-  }, [heading])
+  const { title } = pageAt(hrefTo(active, anchor))
+  useEffect(() => { document.title = title }, [title])
 
-  // Runs before the browser follows an internal link: note the place being left,
-  // and handle a link to the address we're already at, which changes nothing.
+  // Follow internal links without a page load, unless they were asked to open in
+  // a new tab or window.
   const onClick = (e) => {
-    const a = e.target.closest('a[href^="#/"]')
-    if (!a) return
-    if (a.hash === window.location.hash) scrollToAnchor(anchor)
-    else saveScroll()
+    const a = e.target.closest('a[href^="/"]')
+    if (!a || a.target || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    go(a.pathname)
   }
 
   const results = useMemo(() => {
@@ -1145,12 +1198,7 @@ export default function SimpleMode() {
 
   return (
     <div
-      className={`wiki${navOpen ? '' : ' wiki--nav-closed'}${searchOpen ? ' wiki--search-open' : ''}${appearanceOpen ? ' wiki--appearance-open' : ''}`}
-      // The appearance settings ride the root element as data attributes; every
-      // rule that reads them is scoped to `.wiki` (see useAppearance above).
-      data-text-size={appearance.text}
-      data-width={appearance.width}
-      data-color={resolvedColor}
+      className={`wiki${navOpen == null ? '' : navOpen ? ' wiki--nav-open' : ' wiki--nav-closed'}${searchOpen ? ' wiki--search-open' : ''}${appearanceOpen ? ' wiki--appearance-open' : ''}`}
       onClick={onClick}
     >
       {/*
@@ -1164,7 +1212,7 @@ export default function SimpleMode() {
           type="button"
           className="wiki__menu"
           aria-label="Main menu"
-          aria-expanded={navOpen}
+          aria-expanded={navOpen ?? undefined}
           title="Main menu"
           onClick={() => setNavOpen((v) => !v)}
         >

@@ -6,7 +6,7 @@
   "description": "A personal portfolio rendered as an old mechanical engineer's drafting desk in React Three Fiber.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr tools/prerender.jsx --outDir node_modules/.prerender --logLevel warn && node node_modules/.prerender/prerender.js",
     "preview": "vite preview",
     "check:projects": "vite build --ssr tools/check-projects.mjs --outDir node_modules/.check-projects --logLevel warn && node node_modules/.check-projects/check-projects.js"
   },

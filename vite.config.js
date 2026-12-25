@@ -27,7 +27,19 @@ function photoSizes() {
 }
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      // `npm run preview` serves /projects/navless from its folder, as Vercel does.
+      name: 'preview-folders',
+      configurePreviewServer: ({ middlewares }) => {
+        middlewares.use((req, _res, next) => {
+          req.url = req.url.replace(/^([^.?]*[^./?])(?=\?|$)/, '$1/')
+          next()
+        })
+      },
+    },
+  ],
   define: {
     __PHOTO_SIZES__: JSON.stringify(photoSizes()),
     // The footer's "last updated" date. Vercel builds in UTC, so name the zone.

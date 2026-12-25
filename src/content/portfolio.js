@@ -394,7 +394,7 @@ export const projects = [
         // of the two Ansys screenshots (given 2026-12-18).
         heading: 'Result',
         body: [
-          'Ansys beam models matched my hand-calculated forces within 7%. The solid model of the peak joint reported a 366.4 MPa maximum, but it sat at a single node on a sharp edge, a geometric singularity rather than a real stress. To check, I ran a stress path through the joint. Along it the stress levelled off at a 22.985 MPa peak, so the mesh-converged peak joint stress is 23 MPa, 3.6× below the allowable.',
+          'Ansys beam models matched my hand-calculated forces within 7%. The solid model of the peak joint reported a 366.4 MPa maximum, but it sat at a single node on a sharp edge, a geometric singularity rather than a real stress. To check, I ran a stress path through the joint. Along it the stress leveled off at a 22.985 MPa peak, so the mesh-converged peak joint stress is 23 MPa, 3.6× below the allowable.',
           'Both stands are at Rev B.',
         ],
         photos: [
@@ -412,7 +412,7 @@ export const projects = [
               {
                 src: '/assets/photos/car-stand-ansys-path.png',
                 title: 'Stress along a path',
-                caption: 'Von Mises stress along a 10 mm path through the joint, rising from 10.2 MPa and levelling off at a 22.985 MPa peak.',
+                caption: 'Von Mises stress along a 10 mm path through the joint, rising from 10.2 MPa and leveling off at a 22.985 MPa peak.',
                 date: '2026',
                 credit: '',
                 alt: 'Close-up Ansys view of the joint surface with a short path from point 1 to point 2 drawn on it, and below it a graph and table of stress against path length peaking at 22.985 MPa.',
@@ -496,7 +496,7 @@ export const projects = [
         heading: 'Approach',
         body: [
           "The autonomy stack runs on the drone's Jetson Orin Nano in ROS 2. NVIDIA cuVSLAM turns the stereo camera into odometry that PX4 fuses for position and heading, and a gate passes a pose only while SLAM is tracking and the pose is fresh, so a stale pose can't pass for a drone holding still. Routes are planned with A* on a phone-LiDAR scan of the real course and smoothed into B-splines. The scan put five walls somewhere other than the official map did. A ROS 2 node streams offboard setpoints to PX4, with a dead-reckoning fallback for the dark tunnel, where the camera has nothing to track.",
-          "We built Navless as a team of five, and my part was testing. I built a Gazebo + PX4 SITL harness that runs the team's ROS 2 flight code unmodified against a model of the course. It scores each lap on checkpoint times, wall clearance, landing error and localization error against ground truth. I also wrote the camera-based landing pad detector. It fits the pad's printed rings on floor-projected edge points and accepts a fix only when at least two rings share a centre. I also handled the flight-day checks.",
+          "We built Navless as a team of five, and my part was testing. I built a Gazebo + PX4 SITL harness that runs the team's ROS 2 flight code unmodified against a model of the course. It scores each lap on checkpoint times, wall clearance, landing error and localization error against ground truth. I also wrote the camera-based landing pad detector. It fits the pad's printed rings on floor-projected edge points and accepts a fix only when at least two rings share a center. I also handled the flight-day checks.",
         ],
         photos: [
           {
@@ -528,7 +528,7 @@ export const projects = [
         caption: 'CAD of the Sky-Beta quadcopter airframe that carried the autonomy stack.',
         date: '2026',
         credit: '',
-        alt: 'Isometric CAD render of a grey X-frame quadcopter with four motors, an orange-faced electronics stack in the centre, and a sensor module underneath.',
+        alt: 'Isometric CAD render of a gray X-frame quadcopter with four motors, an orange-faced electronics stack in the center, and a sensor module underneath.',
       },
     ],
   },
@@ -647,7 +647,7 @@ export const projects = [
       {
         heading: 'Approach',
         body: [
-          'I drafted 3 of the 12 engineering sheets in AutoCAD — the process mechanical, the P&ID, and the electrical single-line — which meant working across three disciplines on one tank rather than staying inside one of them.',
+          'I drafted 3 of the 12 engineering sheets in AutoCAD: the process mechanical, the P&ID, and the electrical single-line. That meant working across three disciplines on one tank rather than staying inside one of them.',
         ],
         photos: [],
       },
@@ -727,7 +727,7 @@ export const projects = [
       {
         heading: 'Objective',
         body: [
-          'The goal is a 7-inch autonomous drone that tracks a person and follows only users who have knowingly registered to be followed — consent is the design constraint, not an afterthought bolted onto a tracker that works on anyone.',
+          'The goal is a 7-inch autonomous drone that tracks a person and follows only users who have knowingly registered to be followed. Consent is the design constraint, not an afterthought bolted onto a tracker that works on anyone.',
         ],
       },
       {
@@ -904,7 +904,7 @@ export const research = {
       notes: [
         'XIAO ESP32-C3 remote over ESP-NOW',
         'Controls recording and privacy mode on head-mounted and tripod cameras',
-        'Scheduled commands with per-camera acknowledgements keep recordings synchronized',
+        'Scheduled commands with per-camera acknowledgments keep recordings synchronized',
         'KiCad PCB and two-part PETG enclosure designed in SolidWorks',
       ],
       extended: [
@@ -924,7 +924,7 @@ export const research = {
               caption: 'The two-part PETG enclosure, assembled in SolidWorks, with the record and privacy buttons recessed into the lid.',
               date: '2026',
               credit: '',
-              alt: 'Isometric CAD render of a dark grey square box with rounded corners, a round red button and a small square button set into its face.',
+              alt: 'Isometric CAD render of a dark gray square box with rounded corners, a round red button and a small square button set into its face.',
             },
             {
               src: '/assets/photos/remote-base.png',
@@ -933,7 +933,7 @@ export const research = {
               caption: 'The base, the lower half of the two-part PETG enclosure.',
               date: '2026',
               credit: '',
-              alt: 'Isometric CAD render of an open dark grey tray with rounded corners and raised internal ribs.',
+              alt: 'Isometric CAD render of an open dark gray tray with rounded corners and raised internal ribs.',
             },
             {
               src: '/assets/photos/remote-pcb-kicad.png',

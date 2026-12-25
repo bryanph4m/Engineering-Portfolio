@@ -13,14 +13,14 @@ set it back down.
 Built with **React + React Three Fiber**, **drei**, **@react-spring/three**,
 **Zustand**, and **Vite**. Tailwind dresses only the flat UI chrome.
 
-Access through Vercel: https://bryan-pham-portfolio.vercel.app/
+Live at https://bryanpham.us (also https://bryan-pham-portfolio.vercel.app/).
 
 ## Run it
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # production build in /dist
+npm run build    # production build in /dist, then every page written out as HTML
 npm run preview  # serve the build
 ```
 
@@ -199,10 +199,9 @@ encyclopedia articles. How it is put together:
   **Color** (light/dark/automatic). Settings apply immediately and persist in
   `localStorage` under `wiki:appearance`. `automatic` is resolved against
   `prefers-color-scheme` in JS, so the DOM always carries a concrete light/dark.
-  All three ride `data-` attributes on the `.wiki` root, read by one rule per
-  value in `simple.css`. Dark re-points the `--wiki-*` colour tokens on `<html>`
-  (`:root:has(.wiki[data-color='dark'])`), because the page itself scrolls and its
-  scrollbar and overscroll area need the theme too.
+  All three are `data-` attributes on `<html>`, read by one rule per value in
+  `simple.css`. A script in `index.html` sets them before the first paint and
+  `useAppearance` keeps them up to date. Dark re-points the `--wiki-*` colour tokens.
 - **Layout.** The document is the scroll container. The header, the site nav and
   the article's Contents (in the sidebar, with the current section in bold) are
   sticky; below 800px, or when the hamburger closes the sidebar, Contents becomes
@@ -215,18 +214,27 @@ encyclopedia articles. How it is put together:
   (`Infobox` in `SimpleMode.jsx`): the first entry of its `photos` as the lead image,
   then rows built from existing fields. Only the image's `title` shows as its caption
   there; the full caption is in the expanded view. A project with no photo gets a box
-  with no image.
+  with no image. When the first entry is a gallery, its first image goes in the infobox
+  and the rest show under the text.
 - **The Main Page** is the landing page and where the wordmark leads. It is built from
   the `mainPage` export: a welcome strip, a Featured project, Work by field (one row per
   kind of role, with the entries that fit it), Selected work, which is every other entry
   that has a photo, In the news and Did you know. To feature a different project, change
   `mainPage.featured` to its id; the box takes that entry's first two sentences.
-- **Addresses.** Every article and section has a real URL: `#/projects`, then
-  `#/projects/navless`, where the last part is the entry's `id`. When an entry moves or
+- **Addresses.** Every article and section has a real URL: `/projects`, then
+  `/projects/navless`, where the last part is the entry's `id`. When an entry moves or
   its `id` changes, add its old address to `MOVED` in `SimpleMode.jsx` so saved links
-  still land. `useRoute` in `SimpleMode.jsx` follows the address bar
+  still land. Older links, which looked like `/#/projects/navless`, are sent
+  on by a script in `index.html`. `useRoute` in `SimpleMode.jsx` follows the address bar
   and remembers how far down each visited page was scrolled, so Back, Forward and refresh
   return to the same spot. The tab title follows the article.
+- **Prerendering.** `npm run build` ends by running `tools/prerender.jsx`, which writes
+  every address to its own `dist/…/index.html`: the finished article, with that page's
+  title, description and canonical link. Search engines, link previews and readers
+  without JavaScript get the text, and React takes the page over in a browser. So a
+  component's first render can't depend on the window, today's date or a saved setting:
+  put that in an effect, in CSS, or behind `useHydrated`. There are no rewrites, so the
+  booking functions under `api/` are unaffected. `npm run dev` doesn't prerender.
 - **Page previews.** Hovering or tabbing to a link to a project or research entry shows
   a card with its lead image and first sentence (`PagePreview`). Not on touch.
 - **The footer's date** is the day the site was built (`__BUILD_DATE__` in
@@ -309,10 +317,11 @@ Notes:
   `npm run check:projects` fails if a project is missing one of the five, if a
   listed photo isn't there, or if the Main Page or an Experience row points at an
   entry that isn't.
-- The one intentional exception: the `<title>`, `<meta description>` and link-preview
-  (`og:`) tags in `index.html` are static HTML (they can't import JS) — update them by
-  hand if the name, tagline, site address or preview photo changes. The Main Page's tab
-  title is that `<title>`.
+- Page titles and descriptions come from the content too: a project's `summary`, the
+  Main Page's `tagline`, and so on (`pageAt` in `SimpleMode.jsx`). The exceptions are
+  the site address, in `tools/prerender.jsx`, and the link-preview image tags, in
+  `index.html`. That image is `public/assets/og-rocket.jpg`, a 1200×630 crop of
+  `rocket-airframe.jpg`: make a new crop if that photo changes.
 
 ## Content commands (Claude Code)
 
