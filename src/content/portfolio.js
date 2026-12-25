@@ -44,12 +44,14 @@
  *     credit:  'Photo by …',               // simple mode: optional attribution
  *     alt:     'Plain description …',       // simple mode: <img> alt text (a11y)
  *     link:    'https://github.com/…',      // both modes: where the photo clicks through to
+ *     plate:   true,                       // simple mode: see "Plates" below
+ *     layout:  'wide',                     // simple mode: see "Layouts" below
  *   }
  *
  *   - Simple / Wikipedia mode puts the FIRST entry of `projects[].photos`,
  *     `research.entries[].photos` and `profile.photos` in that section's infobox,
  *     captioned with its title; the full caption is in the expanded view. Every
- *     other photo is a floated figure with a bordered frame, a title, a muted
+ *     other photo is a figure drawn by its `layout`, with a title, a muted
  *     caption and a muted date · credit line.
  *   - Desk mode pulls ONLY `src` and `link`, and pins the bare photo to the page
  *     as a polaroid (white frame, a little tilt, a drop shadow) — no title,
@@ -65,11 +67,21 @@
  * A photo with no `link` simply isn't clickable in either mode; leave it off
  * rather than guess a URL.
  *
- * Slideshows: an entry of the form `{ slides: [photo, photo, …] }` is ONE figure
- * slot in the simple mode that clicks through its photos (prev/next, or click the
- * image). Use it for views of the same thing (two angles, a part and its board,
- * related results), and keep each section to as many slots as its text is tall,
- * so figures never leave white space below the prose.
+ * Layouts (simple mode): an entry's optional `layout` says how it is drawn.
+ *   - 'thumb' (leave it out): floated right, text wrapping beside it. Keep a
+ *     section to as many as its text is tall, or they leave a blank band.
+ *   - 'wide': under the section's text, as wide as the article or the image,
+ *     whichever is less. For anything too detailed or too long to read at 280px.
+ *   - 'gallery': under the section's text, every one of its `slides` side by side
+ *     at one height, each with its caption. For different images of one subject.
+ * An entry of the form `{ slides: [photo, photo, …] }` is ONE slot. As a 'gallery'
+ * it shows them all; otherwise it is a slideshow, so use that only for two views
+ * of the same thing. When the first entry of a list that feeds an infobox is a
+ * gallery, its first slide is the infobox image and the whole set shows below.
+ *
+ * Plates (simple mode): `plate: true` marks an image drawn on white, such as a CAD
+ * render, drawing or plot. It gets a light padded background in both themes, so
+ * it doesn't glare in dark mode. Leave it off photos and dark screenshots.
  *
  * Which lists reach the desk:
  *   - `projects[].photos`, `projects[].detail[].photos` and
@@ -218,6 +230,7 @@ export const projects = [
         ],
         photos: [
           {
+            layout: 'wide',
             slides: [
               {
                 src: '/assets/photos/car-stand-ansys-joint.png',
@@ -245,6 +258,7 @@ export const projects = [
         slides: [
           {
             src: '/assets/photos/car-stand-front.png',
+            plate: true,
             title: 'Front stand, Rev B',
             caption: 'The welded steel front stand in SolidWorks. The padded saddle on top meets the chassis at its nodes only.',
             date: '2026',
@@ -253,6 +267,7 @@ export const projects = [
           },
           {
             src: '/assets/photos/car-stand-rear.png',
+            plate: true,
             title: 'Rear stand, Rev B',
             caption: 'The rear stand, built the same way: a square-tube base with angled legs up to the saddle.',
             date: '2026',
@@ -363,23 +378,28 @@ export const projects = [
     ],
     photos: [
       {
-        // TODO: the filename says launch day, but the photo is a garage build
-        // shot, no pad or rail in frame. If this was taken the morning of a
-        // launch, say so here and the caption can call that out.
-        src: '/assets/photos/mlr-launch-day.jpg',
-        title: 'The finished airframe',
-        caption: 'The assembled two-stage rocket standing in the garage it was built in, next to the printer, drills, and recovery gear that went into it.',
-        date: '2026',
-        credit: 'Mission Launch Rocketry',
-        alt: 'A tall black two-stage model rocket standing upright on a work table in an open garage, with a 3D printer, cordless drills, cardboard boxes, and a spare body tube around it.',
-      },
-      {
-        src: '/assets/photos/mlr-team.jpg',
-        title: 'Recruiting on campus',
-        caption: 'Two of us at the club table on campus, with an airframe stood up behind the sign-up poster and stickers out for anyone who stopped by.',
-        date: '2026',
-        credit: '',
-        alt: 'Two college students sitting at a black table indoors with a Mission Launch Rocketry poster, a large orange and black rocket standing on the table, and stickers spread across it.',
+        layout: 'gallery',
+        slides: [
+          {
+            // TODO: the filename says launch day, but the photo is a garage build
+            // shot, no pad or rail in frame. If this was taken the morning of a
+            // launch, say so here and the caption can call that out.
+            src: '/assets/photos/mlr-launch-day.jpg',
+            title: 'The finished airframe',
+            caption: 'The assembled two-stage rocket standing in the garage it was built in, next to the printer, drills, and recovery gear that went into it.',
+            date: '2026',
+            credit: 'Mission Launch Rocketry',
+            alt: 'A tall black two-stage model rocket standing upright on a work table in an open garage, with a 3D printer, cordless drills, cardboard boxes, and a spare body tube around it.',
+          },
+          {
+            src: '/assets/photos/mlr-team.jpg',
+            title: 'Recruiting on campus',
+            caption: 'Two of us at the club table on campus, with an airframe stood up behind the sign-up poster and stickers out for anyone who stopped by.',
+            date: '2026',
+            credit: '',
+            alt: 'Two college students sitting at a black table indoors with a Mission Launch Rocketry poster, a large orange and black rocket standing on the table, and stickers spread across it.',
+          },
+        ],
       },
     ],
   },
@@ -431,6 +451,7 @@ export const projects = [
         ],
         photos: [
           {
+            layout: 'wide',
             src: '/assets/photos/navless-sitl-lap.png',
             title: 'A scored lap in the SITL harness',
             caption: "One autonomous lap of the DroneHacks course, no GPS, flown by the team's unmodified ROS 2 code in my Gazebo + PX4 harness. The scoreboard tracks each checkpoint, the closest wall pass and the landing error.",
@@ -453,6 +474,7 @@ export const projects = [
     photos: [
       {
         src: '/assets/photos/navless-airframe.png',
+        plate: true,
         title: 'The Sky-Beta airframe',
         caption: 'CAD of the Sky-Beta quadcopter airframe that carried the autonomy stack.',
         date: '2026',
@@ -515,9 +537,11 @@ export const projects = [
     ],
     photos: [
       {
+        layout: 'gallery',
         slides: [
           {
             src: '/assets/photos/daf-process-mechanical.png',
+            plate: true,
             title: 'M-01 · Process mechanical diagram',
             caption: 'The process mechanical sheet I designed and drew, carrying the six process streams: primary sludge, waste activated sludge, primary effluent, air, sludge to digestion and subnatant return.',
             date: 'Nov 2025',
@@ -526,6 +550,7 @@ export const projects = [
           },
           {
             src: '/assets/photos/daf-pid.png',
+            plate: true,
             title: 'I-01 · Piping & instrumentation diagram',
             caption: 'The P&ID I designed and drew: every valve, pump and instrument on the process train, tagged by sub-process, from the saturation tank to the DAF tank and the pumps sending sludge to digestion.',
             date: 'Nov 2025',
@@ -534,6 +559,7 @@ export const projects = [
           },
           {
             src: '/assets/photos/daf-electrical-single-line.png',
+            plate: true,
             title: 'E-01 · Electrical single-line diagram',
             caption: 'The electrical single-line diagram I designed and drew for the replacement.',
             date: 'Nov 2025',
@@ -750,9 +776,11 @@ export const research = {
           extended: [
             'This is the vehicle the whole program is built around, a high-powered model rocket from Thrust-Stack meant to fly on an AeroTech H219 and stay pointed straight instead of spinning up under thrust. The airframe pairs fixed airfoil fins at the tail with four servo-driven canards further forward, and those canards are the only surfaces the system actually drives. I modeled the full rocket in SolidWorks: the body tubes, nose cone, and couplers, the top and bottom avionics bay plates, and the mechanical bits around them like the servo mounts, bearings, the static fin and lower bearing mount, and a fin jig for repeatable alignment. An earlier build also carried a Raspberry Pi 5 and a Pi Camera Module 3 on their own mount for onboard video. The Pi came out on July 27. The real motor is left out of the model and stands in as an inert fake-motor part used only for mass and fit, since the project keeps no thrust curve on hand. Despite the tilt-and-roll name, the built vehicle only actively controls roll for now, with tilt read off the accelerometer but not yet driven.',
           ],
-          photos: [{ slides: [
+          photos: [
             {
+              layout: 'wide',
               src: '/assets/photos/rocket-cutaway.jpg',
+              plate: true,
               title: 'Vehicle architecture',
               caption: 'Section view of the SolidWorks airframe, tail to nose: stabilizing fins, parachute bay, canard fin can and avionics bay. A fin can spins on bearings so the structure avoids an adverse roll moment.',
               date: '2026',
@@ -763,13 +791,14 @@ export const research = {
               // TODO: name the three parts in the caption if you want them called
               // out. The slideshow shows them without labels.
               src: '/assets/photos/rocket-airframe-parts.png',
+              plate: true,
               title: 'Parts from the 22-part assembly',
               caption: 'Three of the parts I modeled in SolidWorks for the airframe, starting with the nose cone. The full assembly runs from body tubes and couplers to servo mounts, canard shaft bearings and a fin jig, at 1.0+ cal of stability.',
               date: '2026',
               credit: '',
               alt: 'Three CAD parts side by side: a black ogive nose cone, a black cylindrical tube section with round holes, and a grey octagonal ring with four slots.',
             },
-          ] }],
+          ],
         },
         {
           id: 'cfd',
@@ -786,9 +815,10 @@ export const research = {
           extended: [
             'Before anything got fabricated, the airframe went through CFD to check that the aerodynamics held up. The repo keeps a dedicated CFD variant of the SolidWorks assembly, cleaned up and exported to STEP so it drops into the solver without the mechanical detail that would choke a mesh, and the motor is stubbed out with an inert fake-motor part so it still contributes mass and fit without standing in as a real thrust source. I ran the aerodynamic work in SimScale. The point was to understand how the airframe and canards sit in the flow before committing to cut parts, so the fin and canard geometry could be settled on the model rather than discovered on the pad.',
           ],
-          photos: [{ slides: [
+          photos: [{ layout: 'gallery', slides: [
             {
               src: '/assets/photos/rocket-cfd-velocity.jpg',
+              plate: true,
               title: 'SimScale velocity field',
               caption: 'Velocity magnitude around the rocket in SimScale, one of the 162 CFD runs.',
               date: '2026',
@@ -797,6 +827,7 @@ export const research = {
             },
             {
               src: '/assets/photos/rocket-roll-authority-curves.jpg',
+              plate: true,
               title: 'Roll authority by canard deflection',
               caption: 'Rotational acceleration against vertical velocity, one curve per canard deflection from 0.55° to 9.90°, across 33–113 m/s.',
               date: '2026',
@@ -805,6 +836,7 @@ export const research = {
             },
             {
               src: '/assets/photos/rocket-roll-authority-surface.jpg',
+              plate: true,
               title: 'Modeled actuation response',
               caption: 'The sweep as a surface, fit by α_roll ≈ 0.03338·V²·δ (R² ≈ 0.99917), predicting 14 to 4188 deg/s². Roll authority scales with dynamic pressure and linearly with deflection, which informed servo sizing and gain scheduling.',
               date: '2026',
@@ -866,9 +898,11 @@ export const research = {
       // wireless-remote.kicad_pcb (front and back copper, silkscreen, board edge).
       photos: [
         {
+          layout: 'gallery',
           slides: [
             {
               src: '/assets/photos/remote-enclosure.png',
+              plate: true,
               title: 'The enclosure',
               caption: 'The two-part PETG enclosure, assembled in SolidWorks, with the record and privacy buttons recessed into the lid.',
               date: '2026',
@@ -877,6 +911,7 @@ export const research = {
             },
             {
               src: '/assets/photos/remote-base.png',
+              plate: true,
               title: 'The base',
               caption: 'The base, the lower half of the two-part PETG enclosure.',
               date: '2026',
@@ -893,6 +928,7 @@ export const research = {
             },
             {
               src: '/assets/photos/remote-pcb-solidworks.jpg',
+              plate: true,
               title: 'The board in SolidWorks',
               caption: 'The populated PCB brought into SolidWorks, so the enclosure could be modeled around the real parts.',
               date: '2026',

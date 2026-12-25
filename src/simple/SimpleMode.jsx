@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   profile, projects, research, resume, contact, sections, disciplineLabels,
 } from '../content/portfolio'
@@ -39,13 +39,17 @@ function InlineList({ items }) {
   })
 }
 
+/** A photo's pixel size as CSS variables, for the sizing rules in simple.css. */
+function sizeOf(photo) {
+  const [w, h] = __PHOTO_SIZES__[photo.src] ?? [800, 600] // from vite.config.js
+  return { w, h, style: { '--w': w, '--h': h } }
+}
+
 /**
- * A Wikipedia-style figure: a bordered, right-floated thumbnail with a bold
- * title lead-in, a muted caption, and a muted "date · credit" line beneath —
- * all pulled from a shared photo entry (src/content/portfolio.js). Real `alt`
- * text rides the image for accessibility. If the file isn't in
- * /public/assets/photos/ yet (or fails to load) the frame shows a labelled
- * placeholder instead of a broken image, so an unadded photo never looks broken.
+ * One image and its caption: a bold title, a muted caption and a muted "date ·
+ * credit" line, all from a shared photo entry (src/content/portfolio.js). If the
+ * file isn't in /public/assets/photos/ yet (or fails to load) the frame shows a
+ * labelled placeholder instead of a broken image.
  *
  * Clicking the image opens it expanded (see WikiFigure), so a photo carrying a
  * `link` shows it as a small "↗ site" link in the caption instead of making the
@@ -53,33 +57,32 @@ function InlineList({ items }) {
  */
 function FigureSlide({ photo }) {
   const [failed, setFailed] = useState(!photo.src)
-  const visual = failed ? (
-    <div
-      className="wiki__figure-ph"
-      role="img"
-      aria-label={photo.alt || photo.title || 'Photo placeholder'}
-    >
-      photo
-    </div>
-  ) : (
-    <img
-      className="wiki__figure-img"
-      src={photo.src}
-      alt={photo.alt || photo.caption || photo.title || ''}
-      loading="lazy"
-      onError={() => setFailed(true)}
-    />
-  )
   // The image is a real button so keyboard users can expand it too; the click
   // bubbles up to WikiFigure's handler, which opens the expanded view.
   return (
     <>
       <button
         type="button"
-        className="wiki__figure-zoom"
+        className={`wiki__figure-zoom${photo.plate ? ' wiki__plate' : ''}`}
         aria-label={`Expand image${photo.title ? `: ${photo.title}` : ''}`}
       >
-        {visual}
+        {failed ? (
+          <div
+            className="wiki__figure-ph"
+            role="img"
+            aria-label={photo.alt || photo.title || 'Photo placeholder'}
+          >
+            photo
+          </div>
+        ) : (
+          <img
+            className="wiki__figure-img"
+            src={photo.src}
+            alt={photo.alt || photo.caption || photo.title || ''}
+            loading="lazy"
+            onError={() => setFailed(true)}
+          />
+        )}
       </button>
       <FigureCaption photo={photo} />
     </>
@@ -103,78 +106,153 @@ function FigureCaption({ photo, children }) {
   )
 }
 
-/**
- * One figure slot. An entry with `slides: [photo, …]` becomes a small
- * slideshow showing one slide at a time, sized to that slide so a short image
- * leaves no gap; the ‹ › buttons switch slides.
- *
- * Clicking anywhere else on the figure (or Enter/Space on it) expands it in a
- * native modal <dialog>: the slide at full size with its caption, the same ‹ ›
- * arrows (and ←/→ keys), and the thumbnail follows whatever slide you end on.
- * Clicking outside the expanded frame lands on the dialog's backdrop and closes
- * it; Esc closes it too (native).
- */
-function WikiFigure({ photo, className = 'wiki__figure' }) {
-  const slides = photo.slides?.length ? photo.slides : [photo]
-  const n = slides.length
-  const [i, setI] = useState(0)
-  const dialog = useRef(null)
-  const go = (d) => setI((k) => (k + d + n) % n)
-  const cur = slides[i]
-  const arrows = (cls) => n > 1 ? (
+/** The ‹ › pair that steps through a figure's slides, or nothing for one slide. */
+function Arrows({ n, go, cls }) {
+  if (n < 2) return null
+  return (
     <>
       <button type="button" className={`${cls} ${cls}--prev`} onClick={() => go(-1)} aria-label="Previous image">‹</button>
       <button type="button" className={`${cls} ${cls}--next`} onClick={() => go(1)} aria-label="Next image">›</button>
     </>
-  ) : null
-  const open = () => { if (!dialog.current.open) dialog.current.showModal() }
+  )
+}
+
+/**
+ * The expanded view: a native modal <dialog> mounted while it is open. The image
+ * fits the window but never goes past 1.5× its own pixels, centred on a stage
+ * that keeps a sensible width around a small one. An image with more detail than
+ * fits (the drawing sheets) can be switched to 100%, by its button or by clicking
+ * the spot to look at, and scrolled there. ←/→ change slides, or scroll at 100%.
+ * Clicking the backdrop or pressing Esc closes it.
+ */
+function Lightbox({ slides, i, go, onClose }) {
+  const dialog = useRef(null)
+  const scroller = useRef(null)
+  // null = fit; [x, y] = 100%, opened on that point of the image (0–1 each way)
+  const [zoom, setZoom] = useState(null)
+  const cur = slides[i]
+  const { w, h, style } = sizeOf(cur)
+  const zoomable = w > 1.1 * Math.min(window.innerWidth * 0.94, (window.innerHeight * 0.78 * w) / h)
+
+  useEffect(() => { if (!dialog.current.open) dialog.current.showModal() }, [])
+  useEffect(() => { setZoom(null) }, [i])
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (zoom) el.scrollTo(zoom[0] * el.scrollWidth - el.clientWidth / 2, zoom[1] * el.scrollHeight - el.clientHeight / 2)
+  }, [zoom])
+
+  const onKeyDown = (e) => {
+    const [x, y] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] ?? [0, 0]
+    if (zoom && (x || y)) {
+      e.preventDefault()
+      scroller.current.scrollBy(x * 120, y * 120)
+    } else if (x && slides.length > 1) go(x)
+  }
+
   return (
-    <figure className={className} aria-roledescription={n > 1 ? 'slideshow' : undefined}>
-      <div className="wiki__slides" onClick={(e) => { if (!e.target.closest('a')) open() }}>
-        {slides.map((s, k) => (
-          <div key={k} className="wiki__slide" aria-hidden={k !== i}>
-            <FigureSlide photo={s} />
-          </div>
-        ))}
+    <dialog
+      ref={dialog}
+      className="wiki__lightbox"
+      aria-label={cur.title || 'Expanded image'}
+      onClose={onClose}
+      onClick={(e) => { if (e.target === e.currentTarget) dialog.current.close() }}
+      onKeyDown={onKeyDown}
+    >
+      <div className={`wiki__lightbox-stage${cur.plate ? ' wiki__plate' : ''}`}>
+        <div className="wiki__lightbox-scroll" ref={scroller}>
+          <img
+            className={`wiki__lightbox-img${zoom ? ' is-full' : ''}${zoomable ? ' is-zoomable' : ''}`}
+            style={style}
+            src={cur.src}
+            alt={cur.alt || cur.caption || cur.title || ''}
+            onClick={zoomable ? (e) => {
+              const r = e.currentTarget.getBoundingClientRect()
+              setZoom(zoom ? null : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height])
+            } : undefined}
+          />
+        </div>
+        <Arrows n={slides.length} go={go} cls="wiki__lightbox-arrow" />
       </div>
-      {n > 1 ? (
+      <div className="wiki__lightbox-foot">
+        <FigureCaption photo={cur}>
+          {slides.length > 1 ? <span className="wiki__figure-meta">{i + 1} / {slides.length}</span> : null}
+        </FigureCaption>
+        {zoomable ? (
+          <button type="button" onClick={() => setZoom(zoom ? null : [0.5, 0.5])}>
+            {zoom ? 'Fit' : '100%'}
+          </button>
+        ) : null}
+        <button type="button" onClick={() => dialog.current.close()} aria-label="Close">×</button>
+      </div>
+    </dialog>
+  )
+}
+
+/**
+ * One figure slot, drawn by its entry's `layout`:
+ *   thumb   (default) floated right, text wrapping beside it
+ *   wide    unfloated, as wide as the article or the image, whichever is less
+ *   gallery every one of its `slides` side by side at one height
+ * In the first two an entry with `slides` is a small slideshow, showing one slide
+ * at a time with ‹ › buttons. Clicking any image opens the expanded view on it,
+ * and closing returns to whichever slide you ended on.
+ */
+function WikiFigure({ photo, className = `wiki__figure wiki__figure--${photo.layout ?? 'thumb'}` }) {
+  const slides = photo.slides?.length ? photo.slides : [photo]
+  const n = slides.length
+  const gallery = photo.layout === 'gallery'
+  const slideshow = n > 1 && !gallery
+  const [i, setI] = useState(0)
+  const [open, setOpen] = useState(false)
+  const root = useRef(null)
+  const go = (d) => setI((k) => (k + d + n) % n)
+  return (
+    <figure ref={root} className={className} aria-roledescription={slideshow ? 'slideshow' : undefined}>
+      {slides.map((s, k) => (
+        <div
+          key={k}
+          className="wiki__slide"
+          style={sizeOf(s).style}
+          aria-hidden={slideshow && k !== i ? true : undefined}
+          onClick={(e) => { if (!e.target.closest('a')) { setI(k); setOpen(true) } }}
+        >
+          <FigureSlide photo={s} />
+        </div>
+      ))}
+      {slideshow ? (
         <div className="wiki__slide-nav">
-          {arrows('wiki__slide-btn')}
+          <Arrows n={n} go={go} cls="wiki__slide-btn" />
           <span aria-live="polite">{i + 1} / {n}</span>
         </div>
       ) : null}
-      <dialog
-        ref={dialog}
-        className="wiki__lightbox"
-        aria-label={cur.title || 'Expanded image'}
-        onClick={(e) => { if (e.target === e.currentTarget) dialog.current.close() }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft') go(-1)
-          if (e.key === 'ArrowRight') go(1)
-        }}
-      >
-        <div className="wiki__lightbox-stage">
-          <img
-            className="wiki__lightbox-img"
-            src={cur.src}
-            alt={cur.alt || cur.caption || cur.title || ''}
-          />
-          {arrows('wiki__lightbox-arrow')}
-        </div>
-        <FigureCaption photo={cur}>
-          {n > 1 ? <span className="wiki__figure-meta">{i + 1} / {n}</span> : null}
-        </FigureCaption>
-        <button type="button" className="wiki__lightbox-close" onClick={() => dialog.current.close()} aria-label="Close">×</button>
-      </dialog>
+      {open ? (
+        <Lightbox
+          slides={slides}
+          i={i}
+          go={go}
+          onClose={() => {
+            setOpen(false)
+            root.current.querySelectorAll('.wiki__figure-zoom')[i].focus()
+          }}
+        />
+      ) : null}
     </figure>
   )
 }
 
-/** Render a photo list as a stack of floated figures, or nothing. */
-function Figures({ photos }) {
-  if (!photos?.length) return null
-  return photos.map((p, i) => <WikiFigure key={i} photo={p} />)
+/** The photos of a list that float beside the text (`thumb`)... */
+function Thumbs({ photos }) {
+  return photos?.filter((p) => !p.layout).map((p, i) => <WikiFigure key={i} photo={p} />)
 }
+
+/** ...and the ones that sit under it (`wide` and `gallery`). */
+function Below({ photos }) {
+  return photos?.filter((p) => p.layout).map((p, i) => <WikiFigure key={i} photo={p} />)
+}
+
+/** An entry's infobox image: its first photo, or the first of a gallery, which
+ *  then also shows in full below the text. */
+const leadPhoto = (photos) => (photos?.[0]?.layout === 'gallery' ? photos[0].slides[0] : photos?.[0])
 
 /**
  * The body shared by a research entry and each of its blueprint sheets: meta
@@ -390,7 +468,7 @@ function buildArticles(go) {
         heading: p.name,
         infobox: {
           title: p.name,
-          photo: p.photos[0],
+          photo: leadPhoto(p.photos),
           rows: [
             ['Type', p.category],
             ['Status', p.status],
@@ -400,15 +478,16 @@ function buildArticles(go) {
               : null],
           ],
         },
-        more: p.photos.slice(1),
+        photos: p.photos,
         render: () => (
           <>
             <p className="wiki__meta">{p.summary}</p>
             {p.detail?.map((sec, i) => (
               <div key={i}>
                 {sec.heading ? <h3 className="wiki__h3">{sec.heading}</h3> : null}
-                <Figures photos={sec.photos} />
+                <Thumbs photos={sec.photos} />
                 {sec.body.map((para, j) => <p key={j}>{para}</p>)}
+                <Below photos={sec.photos} />
               </div>
             ))}
           </>
@@ -433,18 +512,19 @@ function buildArticles(go) {
         heading: e.title,
         infobox: {
           title: e.title,
-          photo: e.photos?.[0],
+          photo: leadPhoto(e.photos),
           rows: [['Institution', e.program], ['Location', e.org]],
         },
-        more: e.photos?.slice(1),
+        photos: e.photos,
         render: () => (
           <>
             <ResearchBody s={e} />
             {e.sheets?.map((s) => (
               <div key={s.id}>
                 <h3 className="wiki__h3">{s.title}</h3>
-                <Figures photos={s.photos} />
+                <Thumbs photos={s.photos} />
                 <ResearchBody s={s} />
+                <Below photos={s.photos} />
               </div>
             ))}
           </>
@@ -789,11 +869,7 @@ function Article({ article }) {
           <h2 className="wiki__h2">{s.heading}</h2>
           {s.infobox ? <Infobox {...s.infobox} /> : null}
           {s.render()}
-          {/* Any photo after the lead image goes below the text, where it can't
-              leave a blank band beside it. */}
-          {s.more?.length ? (
-            <div className="wiki__more"><Figures photos={s.more} /></div>
-          ) : null}
+          <Below photos={s.photos} />
         </section>
       ))}
     </article>

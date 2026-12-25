@@ -16,6 +16,7 @@
   --wiki-border-light: #c8ccd1;
   --wiki-bg: #ffffff;
   --wiki-panel: #f8f9fa;
+  --wiki-plate: #ffffff; /* light in both themes: what drawings sit on */
   --wiki-band: #cedff2; /* tinted title bands: Wikipedia's Main Page blue */
   --wiki-text: #202122;
   --wiki-muted: #54595d;
@@ -489,11 +490,6 @@ html:has(.wiki) {
   margin: 0;
   padding: 8px 8px 0;
 }
-/* The band and box already frame the image, so it needs no border of its own. */
-.wiki__infobox-figure .wiki__slide .wiki__figure-img {
-  max-height: 340px;
-  border: 0;
-}
 .wiki__infobox-figure .wiki__slide .wiki__figure-cap {
   padding: 5px 4px 0;
   font-size: 12px;
@@ -508,14 +504,13 @@ html:has(.wiki) {
 }
 /* Bryan is small in the full photo: show the 420px of it around him. The offsets
    are percentages of the frame, so the crop holds at any width. */
-.wiki__infobox--portrait .wiki__slide .wiki__figure-zoom {
+.wiki__infobox--portrait .wiki__figure-zoom {
   aspect-ratio: 4 / 5;
   overflow: hidden;
 }
-.wiki__infobox--portrait .wiki__infobox-figure .wiki__slide .wiki__figure-img {
+.wiki__infobox--portrait .wiki__figure-zoom .wiki__figure-img {
   width: 236%;
   max-width: none;
-  max-height: none;
   margin: -133% 0 0 -61%;
 }
 .wiki__infobox-rows {
@@ -560,52 +555,87 @@ html:has(.wiki) {
   background: var(--wiki-panel);
   font-size: 13px;
 }
-/* Photos after the lead image, below the section's text. */
-.wiki__more {
-  clear: both;
-}
-.wiki__more .wiki__figure {
+/* `layout: 'wide'`: unfloated, and only as wide as its image needs. */
+.wiki__figure--wide {
+  --max-h: 100vw; /* no height limit of its own */
   float: none;
+  clear: both;
+  width: fit-content;
   max-width: 100%;
-  margin-left: 0;
+  margin: 14px 0 0;
 }
-/* Shrinks to fit its frame, never stretches past the file's own size. */
+.wiki__figure--wide .wiki__slide {
+  width: calc(var(--w) * 1px);
+  max-width: 100%;
+}
+/* `layout: 'gallery'`: Wikipedia's packed gallery. Each image grows in
+   proportion to its shape, which is what makes every image in a row the same
+   height; a row holds as many as fit at 170px tall. */
+.wiki__figure--gallery {
+  --max-h: 300px;
+  float: none;
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 12px;
+  width: auto;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.wiki__figure--gallery .wiki__slide {
+  --r: calc(var(--w) / var(--h));
+  flex: var(--r) 1 calc(var(--r) * 170px);
+  max-width: calc(var(--r) * var(--max-h));
+}
+.wiki__figure--gallery .wiki__figure-zoom {
+  aspect-ratio: var(--w) / var(--h);
+  border: 1px solid var(--wiki-border-light);
+}
+.wiki__figure--gallery .wiki__figure-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Shrinks to fit its frame and its height limit, never stretches past the file's
+   own size. The size is known before the file loads, so nothing jumps. */
 .wiki__figure-img {
   display: block;
-  max-width: 100%;
+  width: min(100%, var(--w) * 1px, var(--max-h, 340px) * var(--w) / var(--h));
   height: auto;
+  aspect-ratio: var(--w) / var(--h);
   margin: 0 auto;
-  border: 1px solid var(--wiki-border-light);
-  background: var(--wiki-bg);
 }
-.wiki__figure .wiki__slide .wiki__figure-img {
-  max-height: 340px;
+/* CAD renders, drawings and plots (`plate: true`) are drawn on white. They all
+   sit on one light padded plate, and multiplying them onto it turns their white
+   into the plate's own colour, so in dark mode they don't glare. */
+.wiki__plate {
+  isolation: isolate;
+  padding: 8px;
+  background: var(--wiki-plate);
+}
+.wiki__plate img {
+  mix-blend-mode: multiply;
 }
 /* Too narrow for text beside a float: infoboxes and figures take the full
    column. Measured on the article, not the window, so it also holds when the
    sidebar or the Appearance panel is what makes it narrow. */
 @container (max-width: 639px) {
   .wiki__infobox,
-  .wiki__figure {
+  .wiki__figure--thumb {
+    --max-h: 480px;
     float: none;
     width: auto;
     margin-left: 0;
-  }
-  .wiki__infobox-figure .wiki__slide .wiki__figure-img,
-  .wiki__figure .wiki__slide .wiki__figure-img {
-    max-height: 480px;
   }
   .wiki__infobox--portrait .wiki__slide {
     max-width: 240px;
     margin: 0 auto;
   }
 }
-/* Slideshow figure (an entry with `slides`): only the current slide is laid
-   out, so the frame is exactly as tall as what it shows, with no empty band
-   under a short image. */
-.wiki__slides {
-  cursor: zoom-in;
-}
+/* Slideshow: only the current slide is laid out, so the frame is exactly as tall
+   as what it shows, with no empty band under a short image. */
 .wiki__slide[aria-hidden='true'] {
   display: none;
 }
@@ -651,16 +681,19 @@ html:has(.wiki) {
   letter-spacing: 1px;
   text-transform: uppercase;
 }
-/* The thumbnail image is a button that opens the expanded view (WikiFigure).
-   Stripped to hug the image exactly, with a hover that dims the photo a touch
-   and warms the thumb border to the link colour, enough to read as clickable. */
+/* Every image is a button that opens the expanded view (WikiFigure), stripped to
+   hug the image, with a hover that dims it a touch, enough to read as clickable. */
 .wiki__figure-zoom {
   display: block;
   width: 100%;
   padding: 0;
   border: 0;
-  background: none;
+  background-color: transparent;
   cursor: zoom-in;
+}
+.wiki__figure-zoom.wiki__plate {
+  padding: 8px;
+  background-color: var(--wiki-plate);
 }
 /* A photo's outbound link (photo.link), shown under its caption. */
 .wiki__figure-out {
@@ -671,15 +704,14 @@ html:has(.wiki) {
 }
 .wiki__figure-zoom .wiki__figure-img,
 .wiki__figure-zoom .wiki__figure-ph {
-  transition: opacity 120ms ease, border-color 120ms ease;
+  transition: opacity 120ms ease;
 }
 .wiki__figure-zoom:hover .wiki__figure-img,
 .wiki__figure-zoom:hover .wiki__figure-ph {
   opacity: 0.85;
-  border-color: var(--wiki-link);
 }
 .wiki__figure-zoom:focus-visible {
-  outline: 1px solid var(--wiki-link);
+  outline: 2px solid var(--wiki-link);
   outline-offset: 1px;
 }
 
@@ -691,11 +723,11 @@ html:has(.wiki) {
 
 /* Expanded view: a native modal <dialog> holding the image and its caption.
    Padding is 0 so the dialog box IS the frame; a click on the dimmed backdrop
-   targets the dialog element itself, which is how WikiFigure closes it. */
+   targets the dialog element itself, which is how Lightbox closes it. */
 .wiki__lightbox {
   width: fit-content;
   max-width: 94vw;
-  max-height: 94vh;
+  max-height: 96vh;
   padding: 0;
   overflow: auto;
   border: 1px solid var(--wiki-border);
@@ -707,23 +739,60 @@ html:has(.wiki) {
 .wiki__lightbox::backdrop {
   background: rgba(0, 0, 0, 0.78);
 }
+/* Locks the page behind it, keeping the scrollbar's space so nothing shifts. */
+html:has(.wiki__lightbox) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
 .wiki__lightbox-stage {
   position: relative;
+  min-width: min(640px, 94vw);
+}
+.wiki__lightbox-stage:not(.wiki__plate) {
   background: var(--wiki-bg);
+}
+.wiki__lightbox-scroll {
+  max-height: 78vh;
+  overflow: auto;
 }
 .wiki__lightbox-img {
   display: block;
-  max-width: 94vw;
-  max-height: 78vh;
-  width: auto;
+  width: min(94vw - 36px, var(--w) * 1.5px, 78vh * var(--w) / var(--h));
+  max-width: none;
   height: auto;
+  aspect-ratio: var(--w) / var(--h);
+  margin: 0 auto;
+}
+.wiki__lightbox-img.is-zoomable {
+  cursor: zoom-in;
+}
+.wiki__lightbox-img.is-full {
+  width: calc(var(--w) * 1px);
+  cursor: zoom-out;
 }
 /* The caption never widens the frame: it takes the image's width and wraps. */
-.wiki__lightbox .wiki__figure-cap {
+.wiki__lightbox-foot {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  box-sizing: border-box;
   width: 0;
   min-width: 100%;
-  box-sizing: border-box;
-  padding: 8px 40px 10px 12px;
+  padding: 8px 12px 10px;
+}
+.wiki__lightbox-foot .wiki__figure-cap {
+  flex: 1;
+  padding: 0;
+}
+.wiki__lightbox-foot button {
+  flex: none;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--wiki-border);
+  background: var(--wiki-bg);
+  color: var(--wiki-text);
+  cursor: pointer;
 }
 .wiki__lightbox-arrow {
   position: absolute;
@@ -747,21 +816,8 @@ html:has(.wiki) {
 .wiki__lightbox-arrow--next {
   right: 0;
 }
-.wiki__lightbox-close {
-  position: absolute;
-  right: 6px;
-  bottom: 8px;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--wiki-border);
-  background: var(--wiki-bg);
-  color: var(--wiki-muted);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
 .wiki__lightbox-arrow:focus-visible,
-.wiki__lightbox-close:focus-visible {
+.wiki__lightbox-foot button:focus-visible {
   outline: 2px solid var(--wiki-link);
   outline-offset: -2px;
 }
@@ -1092,6 +1148,7 @@ html:has(.wiki) {
   --wiki-border-light: #404244;
   --wiki-bg: #101418;
   --wiki-panel: #27292d;
+  --wiki-plate: #dfe2e6;
   --wiki-band: #2b3d55;
   --wiki-text: #f8f9fa;
   --wiki-muted: #a2a9b1;

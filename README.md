@@ -215,7 +215,13 @@ encyclopedia articles. How it is put together:
   (`Infobox` in `SimpleMode.jsx`): the first entry of its `photos` as the lead image,
   then rows built from existing fields. Only the image's `title` shows as its caption
   there; the full caption is in the expanded view. A project with no photo gets a box
-  with no image. Any later `photos` go below the section's text.
+  with no image.
+- **Figures.** An entry's `layout` picks how it is drawn: `thumb` (the default) floats
+  beside the text, `wide` and `gallery` go under it. `plate: true` puts a drawing on a
+  light background in both themes. Every image opens an expanded view that never goes
+  past 1.5× the file's own pixels and can show a large drawing at 100%. The image sizes
+  come from the files at build time (`photoSizes` in `vite.config.js`), so restart the
+  dev server after adding a photo.
 
 ## Project layout
 
@@ -406,8 +412,11 @@ entries — and each mode presents them its own way.
    each `research.entries[i].photos` (entry intro), and each `research.entries[i].sheets[j].photos`.
 3. **Simple / Wikipedia mode** puts the first photo of a project, a research entry
    or the About list in that section's infobox, captioned with its title. Every
-   other photo is a floated figure: a bordered thumbnail with a **bold title**, a
-   muted caption, a muted `date · credit` line, and real `alt` text on the image.
+   other photo is a figure with a **bold title**, a muted caption, a muted
+   `date · credit` line, and real `alt` text on the image. Two optional fields change
+   how it is drawn: `layout` (`'wide'` or `'gallery'`; leave it out for a floated
+   thumbnail) and `plate: true` for anything drawn on white. Both are documented at the
+   top of `portfolio.js`.
 4. **Desk mode** pins the **bare photo only** to the page as a polaroid — white
    frame, a little tilt, a drop shadow — with *no* title, caption or other text
    anywhere near it. `projects[].photos` and `research.entries[].sheets[].photos` become

@@ -6,7 +6,8 @@ matching `photos: []` array in `src/content/portfolio.js`.
 - A file at `public/assets/photos/mlr-launch-day.jpg` is referenced as
   `/assets/photos/mlr-launch-day.jpg` (everything under `public/` is served
   from the site root).
-- Formats: `.jpg`, `.png`, or `.webp`. Keep each file ≲ 500 KB.
+- Formats: `.jpg` or `.png` (the build reads their pixel sizes; it can't read
+  other formats). Keep each file ≲ 500 KB.
 - The desk polaroids crop to a **portrait ~4 : 5** opening (e.g. **1000 × 1250
   px**) — match that aspect so the polaroid photo isn't stretched. Simple-mode
   figures show the whole image at its own aspect, so any shape works there.
@@ -18,9 +19,9 @@ matching `photos: []` array in `src/content/portfolio.js`.
 > them wherever the photos are archived, since what lives here is now lossy.
 >
 > Anything dropped in later should be exported to fit **1000 × 1250** and ≲ 500 KB
-> before it is committed. That costs nothing visible: a polaroid is a couple of
-> hundred pixels wide on a phone, a picked-up album photo only ~600, and a
-> simple-mode figure is 250 CSS px.
+> before it is committed. That is enough for a floated figure (280 CSS px) or a
+> gallery image. A `layout: 'wide'` figure is up to 880 CSS px across, so export
+> those, and drawings people will read at 100%, up to 2000 px wide.
 >
 > The desk also downscales every photo to a tier-appropriate cap before it
 > reaches the GPU (`src/lib/photoTexture.js`), so *memory* is handled regardless.
@@ -37,6 +38,8 @@ Each photo is one entry shared by both site modes, but used differently:
   date:    '2026',                              // simple mode: optional, muted
   credit:  'Mission Launch Rocketry',           // simple mode: optional attribution
   alt:     'A model rocket on a launch rail.',  // simple mode: <img> alt text (a11y)
+  layout:  'wide',                              // simple mode: optional, see portfolio.js
+  plate:   true,                                // simple mode: optional, for drawings on white
 }
 ```
 

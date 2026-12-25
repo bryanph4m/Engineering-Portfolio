@@ -1,9 +1,34 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { readdirSync, readFileSync } from 'node:fs'
 
-// Fixed-camera 3D scene — one Canvas, no routing. Nothing exotic in the build.
+/**
+ * Pixel size of every photo, as { '/assets/photos/x.png': [width, height] }, so
+ * the page can reserve space before an image loads and never draw one past its
+ * own size. Reads the PNG and JPEG headers; any other format is left out, and the
+ * page falls back to a default size. Read once: restart `npm run dev` after adding
+ * a photo.
+ * ponytail: ignores EXIF rotation, so export phone photos upright.
+ */
+function photoSizes() {
+  const sizes = {}
+  for (const name of readdirSync('public/assets/photos')) {
+    const b = readFileSync(`public/assets/photos/${name}`)
+    if (b.toString('latin1', 1, 4) === 'PNG') {
+      sizes[`/assets/photos/${name}`] = [b.readUInt32BE(16), b.readUInt32BE(20)]
+    } else if (b.readUInt16BE(0) === 0xffd8) {
+      // Walk the JPEG segments to the start-of-frame one, which holds the size.
+      let i = 2
+      while (![0xc0, 0xc1, 0xc2].includes(b[i + 1])) i += 2 + b.readUInt16BE(i + 2)
+      sizes[`/assets/photos/${name}`] = [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]
+    }
+  }
+  return sizes
+}
+
 export default defineConfig({
   plugins: [react()],
+  define: { __PHOTO_SIZES__: JSON.stringify(photoSizes()) },
   server: {
     // 5174: this working copy's own dev port — deliberately NOT 5173, which
     // the previous (now retired) local instance used.
