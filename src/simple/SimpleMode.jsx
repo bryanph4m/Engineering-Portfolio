@@ -399,6 +399,9 @@ function OutLink({ href, children }) {
   )
 }
 
+/** "owner/repo", linked, or nothing. */
+const repoLink = (url) => url && <OutLink href={url}>{new URL(url).pathname.slice(1)}</OutLink>
+
 /**
  * The resume, embedded inline — simple mode's whole Resume article.
  *
@@ -549,9 +552,7 @@ function buildArticles() {
             ['Type', p.category],
             ['Status', p.status],
             ['Tools', p.tools.join(', ')],
-            ['Source', p.github?.url
-              ? <OutLink href={p.github.url}>{new URL(p.github.url).pathname.slice(1)}</OutLink>
-              : null],
+            ['Source', repoLink(p.source ?? p.github?.url)],
           ],
         },
         photos: p.photos,

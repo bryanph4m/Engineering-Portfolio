@@ -294,7 +294,8 @@ Notes:
   reached) — plus two small secondary fields, `tools` (a short list) and
   `status` (a short label, or `'TODO'` where the real status genuinely isn't
   knowable). The three sections render as headed prose. The two fields are rows in
-  the project's infobox, with `category` as Type and `github.url` as Source.
+  the project's infobox, with `category` as Type and `github.url` as Source. When the
+  code is in someone else's repo, put its URL in the manual `source` field instead.
   `specs` is not rendered. Each `detail` section
   also takes its own `photos: []` in the usual shape, so an Approach or Result
   image travels with that section through pagination.

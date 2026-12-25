@@ -200,7 +200,7 @@ export const projects = [
     specs: [
       { lead: 'Front and rear stands, Rev B', sub: 'welded steel, designed in SolidWorks for Bruin Formula Racing' },
       { lead: "Clears MK.12's nosecone", sub: 'no mounting to chassis tubes, so the aero package comes off easily' },
-      { lead: '6× static load factor', sub: 'sized for buckling, weld stress and tip-over on a 218 kg car, CG 10.5 in' },
+      { lead: '6× static load factor', sub: 'sized for buckling, weld stress and tip-over on a 218 kg (481 lb) car, CG 267 mm (10.5 in)' },
       { lead: '23 MPa peak joint stress', sub: 'mesh-converged in Ansys, 3.6× below allowable · beam model within 7% of hand calcs' },
     ],
     tools: ['SolidWorks', 'Ansys', 'Welding'],
@@ -218,7 +218,8 @@ export const projects = [
         heading: 'Approach',
         body: [
           'I designed the welded steel stands in SolidWorks as part of the Chassis subteam. The constraints were no new tabs welded at chassis nodes, padded saddle contact at the nodes only, clearance for the existing seat and suspension tabs, and no mounting directly to chassis tubes.',
-          'I sized the frame for buckling, weld stress and tip-over at a 6× static load factor, on a 218 kg car with its CG at 10.5 in.',
+          // REVIEW: units made consistent (SI first, US customary in parentheses).
+          'I sized the frame for buckling, weld stress and tip-over at a 6× static load factor, on a 218 kg (481 lb) car with its center of gravity at 267 mm (10.5 in).',
         ],
         photos: [],
       },
@@ -281,15 +282,13 @@ export const projects = [
     ],
   },
   {
-    // REVIEW: drafted from the résumé (re-read 2026-09-02), which is the ONLY
-    // source for this project — there is no repo under github.com/bryanph4m, so
-    // there is no README to check the copy against and no `github` sub-object.
-    // Everything below is a restatement of the résumé's two bullets; nothing is
-    // extrapolated. (drafted by /sync-content)
-    // TODO: the 2026-07-22 résumé described this as a "sub-250 g" drone and the
-    // 2026-09-02 one describes a 7-inch airframe. Those are different vehicles —
-    // a 7-inch build is well over 250 g. Confirm which is current; the copy below
-    // follows the newer résumé.
+    // REVIEW: drafted from the résumé (re-read 2026-12-24). Everything below
+    // restates its two bullets; nothing is extrapolated. The code is in a
+    // teammate's repo, so its link is the manual `source` field: `github` is only
+    // for the bryanph4m repos that /sync-content refreshes.
+    // TODO: the résumé describes a 7-inch airframe, but the repo's README still
+    // says "a <=250 g drone". A 7-inch build is well over 250 g. Confirm which is
+    // current; the copy below follows the résumé.
     // TODO: no photos yet. A bench shot of the tracking prototype or a CAD render
     // would carry this entry, which is currently the only project with neither a
     // figure nor a photo. The Approach and Result sections both have an empty
@@ -304,6 +303,7 @@ export const projects = [
       { lead: 'Click-to-select targeting', sub: 'emits a normalized frame-center error signal' },
       { lead: 'Validated Raspberry Pi prototype', sub: 'tracking pipeline and CAD design ahead of the airframe' },
     ],
+    source: 'https://github.com/pateltaanish/Webcam-Tracker',
     tools: ['Python', 'YOLO11n', 'CUDA', 'ByteTrack', 'Raspberry Pi', 'CAD'],
     status: 'In development (bench prototype)',
     detail: [
@@ -316,14 +316,14 @@ export const projects = [
       {
         heading: 'Approach',
         body: [
-          'It is being built prototype-first. The real-time Python pipeline runs CUDA-accelerated YOLO11n detection with ByteTrack for persistent identities across frames, and click-to-select targeting that emits a normalized frame-center error signal — the one number a flight controller needs to keep a subject centred.',
+          // REVIEW: the first sentence now says it was built with a teammate.
+          'I am building it with a teammate, prototype first. The real-time Python pipeline runs CUDA-accelerated YOLO11n detection with ByteTrack for persistent identities across frames, and click-to-select targeting that emits a normalized frame-center error signal, the one number a flight controller needs to keep a subject centered.',
         ],
         photos: [],
       },
       {
-        // NOTE: thin by necessity. The résumé records progress, not an outcome,
-        // and there is no repo to check it against, so nothing beyond the bench
-        // validation can be claimed here yet.
+        // NOTE: thin by necessity. The résumé records progress, not an outcome, so
+        // nothing beyond the bench validation is claimed here yet.
         heading: 'Result',
         body: [
           'The tracking pipeline and the CAD design are validated on a Raspberry Pi bench setup. The airframe itself has not been built or flown, so the working prototype is the result so far.',
@@ -343,37 +343,39 @@ export const projects = [
       { lead: 'Co-founder & President', sub: 'Aug 2025 – Aug 2026 · budget + design-build-launch, concept → flight' },
       { lead: 'Two-stage high-power rocket', sub: 'dual-deployment recovery (drogue + main)' },
       { lead: 'EasyMini + EasyMega computers', sub: 'staged separation sequencing' },
-      { lead: 'Onshape · 3D printing', sub: 'microcontrollers + microcomputers' },
+      { lead: 'SolidWorks · 3D printing', sub: 'microcontrollers + microcomputers' },
       { lead: 'Minimum-diameter airframe, L2-class motor', sub: 'simulated top speed Mach 2.6' },
     ],
     tools: [
-      'Onshape', '3D printing', 'EasyMini', 'EasyMega',
+      'SolidWorks', '3D printing', 'EasyMini', 'EasyMega',
       'microcontrollers', 'microcomputers',
     ],
     status: 'Completed (term ended Aug 2026)',
-    // NOTE: this project had no `detail` prose at all before this pass. The
-    // three sections below are assembled from the résumé bullets already in
-    // `specs` and from profile.extended — nothing new is asserted, so the
-    // narrative is plainer than the projects that already had one.
+    // REVIEW: all three sections follow the résumé's bullets (re-read 2026-12-24).
+    // The two-stage rocket and the minimum-diameter airframe are separate bullets
+    // there, so the text never says they are one vehicle, or that they are two.
+    // TODO: say which it is, what flew, how high, and whether it was recovered.
+    // Until then none of that is claimed.
     detail: [
       {
         heading: 'Objective',
         body: [
-          'Mission Launch Rocketry was founded to give Mission College a project-based engineering club — the only one on campus at the time — and to carry a high-power rocket the whole way from concept to flight rather than stopping at a paper design.',
+          'Mission Launch Rocketry was founded to give Mission College a project-based engineering club, the only one on campus at the time, and to build and launch what it designed rather than stopping on paper.',
         ],
       },
       {
         heading: 'Approach',
         body: [
-          'The vehicle is a two-stage high-power rocket on a minimum-diameter airframe with an L2-class motor, simulated to a top speed of Mach 2.6. An EasyMini and an EasyMega flight computer sequence the staged separation, and recovery is dual-deployment: a drogue at apogee and the main lower down.',
-          'Parts were designed in Onshape and 3D printed, with microcontrollers and microcomputers carrying the electronics. As co-founder and president from August 2025 to August 2026 I ran the club budget alongside the design-build-launch cycle.',
+          'I integrated the dual-deployment recovery system, with drogue and main parachutes, in a two-stage high-power rocket. EasyMini and EasyMega flight computers sequence its staged separation.',
+          'I also designed a minimum-diameter airframe in SolidWorks for a maximum-velocity rocket with an L2-class motor. Its simulated top speed is Mach 2.6.',
+          'Parts were designed in SolidWorks and 3D printed, with microcontrollers and microcomputers carrying the electronics. As co-founder and president from August 2025 to August 2026, I managed the club budget.',
         ],
         photos: [],
       },
       {
         heading: 'Result',
         body: [
-          'The club grew to 52 members and took the two-stage vehicle through the full design-build-launch cycle, concept to flight, across the 2025–2026 year.',
+          'The club grew to 52 members. I directed its design-build-launch projects from concept through flight and coordinated three project and promotional events.',
         ],
         photos: [],
       },
@@ -494,13 +496,10 @@ export const projects = [
     // DESIGNED: BP / DRAWN: BP in its title block. The set's general notes say
     // it is "for EGR 25 lab only" and "not for construction" (Mission College,
     // Nov 2025), so it is coursework, not a professional deliverable.
-    // TODO: `category` is a guess — 'Mechanical · Electrical' matches the three
-    // sheets drafted, but this is the only non-software, non-rocketry project on
-    // the site and the desk prints the category as the drawing kicker. Confirm it
-    // reads right there.
     id: 'rwf-daf-tank',
     name: 'RWF DAF Saturation Tank',
-    category: 'Mechanical · Electrical',
+    // REVIEW: says it was coursework, as the drawing set itself does.
+    category: 'Class project (EGR 25) · Mechanical and electrical',
     summary: 'replacement-in-kind design for a regional wastewater facility',
     specs: [
       { lead: 'DAF saturation tank, replacement in kind', sub: 'San José–Santa Clara Regional Wastewater Facility' },
@@ -509,15 +508,14 @@ export const projects = [
       { lead: 'AutoCAD', sub: 'mechanical, instrumentation, civil, tank and electrical scope' },
     ],
     tools: ['AutoCAD'],
-    // REVIEW: "Completed" here means the three sheets were drafted and handed
-    // over. The résumé does not say whether the replacement was ever built, so
-    // that is deliberately not claimed.
-    status: 'Completed (drafting deliverable)',
+    // REVIEW: "not for construction" is the drawing set's own note.
+    status: 'Completed (coursework, not for construction)',
     detail: [
       {
         heading: 'Objective',
         body: [
-          'A replacement in kind of a dissolved air flotation (DAF) saturation tank at the San José–Santa Clara Regional Wastewater Facility. "In kind" is the whole constraint: the replacement has to drop into a plant that keeps running, so the design spans mechanical, instrumentation, civil, tank and electrical scope rather than redesigning any one of them in isolation.',
+          // REVIEW: the first sentence now says it was a class project.
+          'A class project for EGR 25 at Mission College, based on a replacement in kind of a dissolved air flotation (DAF) saturation tank at the San José–Santa Clara Regional Wastewater Facility. "In kind" is the whole constraint: the replacement has to drop into a plant that keeps running, so the design spans mechanical, instrumentation, civil, tank and electrical scope rather than redesigning any one of them in isolation.',
         ],
       },
       {
@@ -1073,8 +1071,8 @@ export const mainPage = {
     { id: 'warlaumont-camera-remote', text: "Bryan joins UCLA's Warlaumont Lab and builds a [[wireless remote]] that keeps its cameras recording in sync." },
     // REVIEW: from the resume's Bruin Formula Racing entry and the stands' status.
     { id: 'mk12-car-stands', text: 'Bryan joins Bruin Formula Racing as a Chassis Subteam Engineer. The [[MK12 car stands]] reach Rev B.' },
-    // REVIEW: from the Mission Launch Rocketry Result.
-    { id: 'mission-launch-rocketry', text: '[[Mission Launch Rocketry]] takes a two-stage rocket through the full design-build-launch cycle, from concept to flight.' },
+    // REVIEW: from the Mission Launch Rocketry Result. No longer says what flew.
+    { id: 'mission-launch-rocketry', text: '[[Mission Launch Rocketry]], the club Bryan co-founded at Mission College, grows to 52 members.' },
   ],
   didYouKnow: [
     // REVIEW: your own example from the visual-pass brief, checked against the stands' Result.
