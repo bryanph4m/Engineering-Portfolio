@@ -33,6 +33,7 @@ const hrefTo = (section, anchor) =>
 // writes a page at each old address too. (index.html turns #/ links into paths.)
 const MOVED = {
   'research/rocket': 'projects/rocket',
+  'projects/camera-tracking-drone': 'projects/manta',
   'about/roles': 'about/experience',
   'about/focus': 'about',
 }

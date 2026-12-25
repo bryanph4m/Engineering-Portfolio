@@ -8,7 +8,7 @@
  * Every project carries three prose sections (Objective / Approach / Result)
  * plus two secondary fields (`tools`, `status`). That convention is only worth
  * anything if something fails when it is broken, so this asserts it. The rocket is
- * exempt from the three sections: its author keeps that text in its own shape.
+ * exempt from the three sections: that text has a research entry's shape.
  *
  * (It also checked the 3D desk's flip-page pagination until the desk was
  * disconnected on 2026-12-15; that half is in git history if the desk returns.)

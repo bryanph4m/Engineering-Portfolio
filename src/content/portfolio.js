@@ -171,9 +171,12 @@ export const profile = {
  */
 export const projects = [
   {
-    // The author keeps this entry's text himself: don't edit, shorten or fact-check
-    // it. It has a research entry's shape (lead, extended, sheets), not Objective /
-    // Approach / Result, and check:projects exempts it.
+    // REVIEW: text corrected 2026-12-24, at the author's request, to the résumé and to
+    // the team's repos: the flight firmware on the `ESP` branch of
+    // github.com/Thrust-Stack/Avionics-Bay (to 2026-08-24; its `main` README is from
+    // July and out of date) and github.com/Thrust-Stack/ABGSWebsite. The schedule and
+    // the four servo-driven canards are from the author's slideshow. It keeps a
+    // research entry's shape (lead, extended, sheets), so check:projects exempts it.
     id: 'rocket',
     title: 'Tilt/Roll-Control Rocket',
     program: 'Mission College',
@@ -187,28 +190,16 @@ export const projects = [
     org: 'Santa Clara, CA',
     dwg: 'MC-001',
     // the subsection lead; the vehicle → flight pipeline in one line
-    lead: 'SolidWorks airframe → SimScale CFD → an active tilt/roll control system for a high-powered model rocket.',
+    lead: 'SolidWorks airframe → SimScale CFD → active roll control for a high-power model rocket.',
     // full-sentence attribution the simple mode appends to the lead
     credit: 'Built at Mission College as a Design & Manufacturing Engineering intern on a four-student team.',
-    // Extended Research prose for the simple/recruiter mode ONLY. The simple mode
-    // renders this as the subsection body after the lead; the desk blueprint never
-    // reads it and keeps to `lead`/`credit` plus the per-sheet notes below.
-    // Structure: an array of paragraph strings, one string per paragraph. Leave
-    // empty to render just the lead. Sourced from the Avionics-Bay project README
-    // (github.com/Thrust-Stack/Avionics-Bay).
-    // REVIEW: reconciled 2026-12-18 with the author's portfolio slideshow, which
-    // the author confirmed is up to date: four servo-driven canards (not a
-    // mirrored pair), a 915 MHz LoRa downlink, the Raspberry Pi removed on Jul 27,
-    // flight ready Jul 31, Aug 1 and 15 launches cancelled, launch planned for
-    // 01/02/27.
-    // TODO: the slideshow's signal path shows the ESP32 as the COMPUTE stage
-    // (roll 0°/s on board), while the prose below (from the README) runs the loop
-    // hardware-in-the-loop on a laptop. Confirm which is current and fix this
-    // paragraph and the 'control' sheet to match.
+    // The body text after the lead: one string per paragraph. The Main Page's Featured
+    // project box shows the first two sentences.
+    // TODO: update the last paragraph after the January 2, 2027 launch.
     extended: [
-      'This is the avionics and control side of the tilt/roll-control rocket, an active system that keeps the airframe from spinning up in flight. Most rockets pick up roll from tiny fin misalignments, and left alone that roll builds through boost. The vehicle carries movable canards that deflect to generate a roll moment, and the job of the avionics bay is to read how fast the airframe is rolling and drive those canards to hold it near zero roll rate through boost and coast. It is built to fly on an AeroTech H219.',
-      'The bay runs on an ESP32 that handles both the sensors and the actuators. There is an IMU for angular rate and acceleration, a barometric altimeter for altitude, and a GPS, plus the four canard servos and a 915 MHz LoRa radio that downlinks telemetry to the ground station. An earlier build also carried a Raspberry Pi 5 for onboard camera capture, which came out on July 27. Instead of closing the whole loop on the ESP32, I run it hardware-in-the-loop: the board streams sensor data out at a fixed rate, a Python controller on a laptop works out the canard deflection, and the command comes back to the ESP32 to move the servos. That kept the flight code quick to iterate on and easy to log.',
-      'The flight controller estimates roll rate with a Kalman filter and fuses GPS, accelerometer, and barometer readings to track vertical velocity. It schedules its gain against that velocity so control authority scales with dynamic pressure rather than overreacting at low speed, and it only commands the canards when altitude, tilt, and telemetry freshness all check out, falling back to neutral otherwise. A second, more aggressive controller exists for restrained bench testing and deliberately skips the flight safety gates. At the moment roll control is the part that is actually implemented and tested on the bench. Tilt is estimated from the accelerometer but not yet actively controlled, and the rocket has not flown under power, so validating the loop in flight is the next step. The vehicle was flight ready on July 31. The launches planned for August 1 and 15 were cancelled, and the next is planned for January 2, 2027. The airframe and bay are modeled in SolidWorks.',
+      'This is a high-power model rocket that actively controls its own roll, built to fly on an AeroTech H219 motor. Most rockets pick up roll from tiny fin misalignments, and left alone that roll builds through boost. Four servo-driven canards near the nose push back against it: the avionics bay measures how fast the airframe is rolling and turns the canards to hold it near zero through boost and coast.',
+      "An ESP32 is the flight computer. It reads an MPU6500 IMU for roll rate and acceleration, a BMP585 altimeter and a GPS, drives the canard servos, and logs the flight to a microSD card. A separate Heltec V4 board sends telemetry to the ground over a 915 MHz LoRa radio, so a busy radio can't hold up the control loop. The servos have their own battery and step-down converter, which keeps their current spikes off the electronics supply.",
+      "Roll control is implemented and tested on the bench. Tilt is estimated from the accelerometer and used as a safety check, but the canards don't correct it yet. The rocket has not flown. It was flight ready on July 31, the launches planned for August 1 and 15 were canceled, and the next is planned for January 2, 2027.",
     ],
     // Simple-mode-only figures for this entry's intro (rendered after the
     // lead, like `extended`). Per-page desk polaroids live on `sheets[].photos`
@@ -220,7 +211,7 @@ export const projects = [
             src: '/assets/photos/rocket-airframe.jpg',
             focus: 'center 86%', // the rocket itself, below the screens
             title: 'The airframe',
-            caption: 'The assembled airframe laid out beside its avionics, with the Raspberry Pi, radio boards, and servo being bench tested against live telemetry and the SolidWorks model.',
+            caption: 'The assembled airframe laid out beside its avionics, with the radio boards and a servo being bench tested against live telemetry and the SolidWorks model. The Raspberry Pi in this photo was for onboard video and came out on July 27.',
             date: '2026',
             credit: '',
             alt: 'A model rocket airframe with its nose cone laid diagonally across a round table, surrounded by a Raspberry Pi, breadboarded electronics and a servo, with a monitor and laptops showing flight code, telemetry, and a SolidWorks model of the rocket.',
@@ -229,10 +220,10 @@ export const projects = [
           {
             src: '/assets/photos/rocket-labelled-build.jpg',
             title: 'The built airframe',
-            caption: 'The assembled rocket, labelled: ogive nose cone, reinforced tube, the servo fin can with its NACA 0012 airfoil canards, and the static fin can with NACA 0012 airfoil fins.',
+            caption: 'The assembled rocket, labeled: ogive nose cone, reinforced tube, the servo fin can with its NACA 0012 airfoil canards, and the static fin can with NACA 0012 airfoil fins.',
             date: '2026',
             credit: '',
-            alt: 'A black and grey rocket held upright in a classroom, with hand-lettered labels pointing to the nose cone, reinforced tube, servo fin can, airfoil canards, static fin can and airfoil fins.',
+            alt: 'A black and gray rocket held upright in a classroom, with hand-lettered labels pointing to the nose cone, reinforced tube, servo fin can, airfoil canards, static fin can and airfoil fins.',
           },
         ],
       },
@@ -248,12 +239,12 @@ export const projects = [
       {
         id: 'vehicle',
         title: 'Vehicle Overview',
-        sub: 'High-powered model rocket · tilt & roll control · SolidWorks',
-        // rendered verbatim (hand-lettered) on the desk, so stored verbatim
-        lead: 'objective: structural integrity with active tilt/roll control on board.',
+        sub: 'High-power model rocket · 22-part SolidWorks assembly',
+        lead: 'An airframe that stays stable and structurally sound with active roll control on board.',
         notes: [],
+        // REVIEW: the parts and the stability figure are the résumé's.
         extended: [
-          'This is the vehicle the whole program is built around, a high-powered model rocket from Thrust-Stack meant to fly on an AeroTech H219 and stay pointed straight instead of spinning up under thrust. The airframe pairs fixed airfoil fins at the tail with four servo-driven canards further forward, and those canards are the only surfaces the system actually drives. I modeled the full rocket in SolidWorks: the body tubes, nose cone, and couplers, the top and bottom avionics bay plates, and the mechanical bits around them like the servo mounts, bearings, the static fin and lower bearing mount, and a fin jig for repeatable alignment. An earlier build also carried a Raspberry Pi 5 and a Pi Camera Module 3 on their own mount for onboard video. The Pi came out on July 27. The real motor is left out of the model and stands in as an inert fake-motor part used only for mass and fit, since the project keeps no thrust curve on hand. Despite the tilt-and-roll name, the built vehicle only actively controls roll for now, with tilt read off the accelerometer but not yet driven.',
+          'I designed the airframe as a 22-part SolidWorks assembly that includes the body tubes, couplers, avionics bay plates, servo mounts, canard shaft bearings and a fin jig for repeatable alignment. Fixed airfoil fins at the tail keep the rocket stable, with a margin of at least 1.0 cal, and the four canards near the nose are the only surfaces that move. The 3D-printed nose cone doubles as the avionics bay. An earlier build also carried a Raspberry Pi 5 and a Pi Camera Module 3 on their own mount for onboard video, and the Pi came out on July 27. The motor in the model is an inert stand-in, used only for mass and fit.',
         ],
         photos: [
           {
@@ -272,10 +263,10 @@ export const projects = [
             src: '/assets/photos/rocket-airframe-parts.png',
             plate: true,
             title: 'Parts from the 22-part assembly',
-            caption: 'Three of the parts I modeled in SolidWorks for the airframe, starting with the nose cone. The full assembly runs from body tubes and couplers to servo mounts, canard shaft bearings and a fin jig, at 1.0+ cal of stability.',
+            caption: 'Three of the parts I modeled in SolidWorks for the airframe, starting with the nose cone.',
             date: '2026',
             credit: '',
-            alt: 'Three CAD parts side by side: a black ogive nose cone, a black cylindrical tube section with round holes, and a grey octagonal ring with four slots.',
+            alt: 'Three CAD parts side by side: a black ogive nose cone, a black cylindrical tube section with round holes, and a gray octagonal ring with four slots.',
           },
         ],
       },
@@ -302,7 +293,7 @@ export const projects = [
             caption: 'Velocity magnitude around the rocket in SimScale, one of the 162 CFD runs.',
             date: '2026',
             credit: '',
-            alt: 'SimScale screenshot with the simulation tree and filter panel on the left and the rocket on the right, coloured by velocity magnitude in a pale yellow flow field.',
+            alt: 'SimScale screenshot with the simulation tree and filter panel on the left and the rocket on the right, colored by velocity magnitude in a pale yellow flow field.',
           },
           {
             src: '/assets/photos/rocket-roll-authority-curves.jpg',
@@ -311,7 +302,7 @@ export const projects = [
             caption: 'Rotational acceleration against vertical velocity, one curve per canard deflection from 0.55° to 9.90°, across 33–113 m/s.',
             date: '2026',
             credit: '',
-            alt: 'Line chart titled Vertical Velocity vs Rotational Acceleration, with about eighteen coloured curves rising steeply from 40 to 110 m/s, one per canard angle.',
+            alt: 'Line chart titled Vertical Velocity vs Rotational Acceleration, with about eighteen colored curves rising steeply from 40 to 110 m/s, one per canard angle.',
           },
           {
             src: '/assets/photos/rocket-roll-authority-surface.jpg',
@@ -320,27 +311,32 @@ export const projects = [
             caption: 'The sweep as a surface, fit by α_roll ≈ 0.03338·V²·δ (R² ≈ 0.99917), predicting 14 to 4188 deg/s². Roll authority scales with dynamic pressure and linearly with deflection, which informed servo sizing and gain scheduling.',
             date: '2026',
             credit: '',
-            alt: 'Blue 3D surface plot rising in a curved wedge, with coloured data points from the CFD runs scattered across it.',
+            alt: 'Blue 3D surface plot rising in a curved wedge, with colored data points from the CFD runs scattered across it.',
           },
         ] }],
       },
       {
         id: 'control',
-        title: 'Tilt/Roll Control System',
-        sub: 'Micro-servos · IMU + altimeter avionics',
+        title: 'Roll Control System',
+        sub: 'ESP32 flight computer · 100 Hz loop · canards limited to ±7.5°',
         notes: [
-          'Micro-servos actuate the tilt/roll control system',
-          'IMU and altimeter feed live data from the avionics bay',
-          'Components integrated in the vehicle without compromising structure',
+          '100 Hz roll-rate loop running on the ESP32',
+          'Canards limited to ±7.5° in flight',
+          'Every control step logged to microSD, with telemetry sent down over LoRa',
         ],
+        // REVIEW: from the firmware. The Kalman filter, scheduled gain and 0.5 s cutoff
+        // on the résumé are in the laptop controller (BasicRollControl.py), not in the
+        // flight firmware, so the text says which version had them.
         extended: [
-          'The control system is what makes the rocket active, and it runs hardware-in-the-loop rather than closing everything on the board. The ESP32 streams sensor frames over USB serial at 115200, tagging IMU data at 20 Hz and ground-zeroed altitude at 10 Hz while passing the GPS NMEA through untouched. On the laptop, a logger called GPSReader records all of it to SQLite and rebroadcasts the packets on a local UDP port; the controller listens there, computes a canard angle, and sends back a short ROLL command on a second UDP port, which GPSReader relays to the board over the serial link it already owns. The ESP32 takes that single signed angle and drives the canard servos around a 90 degree neutral with direct PWM, clamped to plus or minus 15 degrees of travel. The flight controller keeps its own command tighter, near 7.5 degrees, and scales that authority with speed so it is not overreacting at low dynamic pressure. There is no hardware arm switch or pyro interlock anywhere in the firmware, so arming is entirely software gating in the host code, and the canards jump to neutral the instant the board boots.',
+          'Every 10 ms the ESP32 reads the gyro, compares the roll rate with a target of zero and sends a proportional correction to the canard servos. Control is allowed only while the rocket is above its launch altitude and within 90° of upright. Otherwise the canards sit at neutral, which is also where they start when the board powers up.',
+          'The first version ran hardware-in-the-loop, which kept the control code quick to change. The board streamed its sensor data over USB to a 100 Hz Python controller on a laptop, and the canard angle came back the same way. That controller estimated roll rate with a Kalman filter, scheduled its gain against vertical velocity so the canards moved less at high speed, and went to neutral if the telemetry was more than 0.5 s old. In late July the loop moved onto the ESP32 with a fixed gain, so in flight it depends on neither a laptop nor the radio.',
+          'The firmware also has two test programs. The bench test holds a roll position with much larger canard angles and skips the flight checks, so it is for the ground only. The flight roll test waits until the rocket is above 200 m, rolls it 90° on command at 180° per second, holds for 0.2 s and rolls it back. If that takes longer than 2.5 s, the canards lock at neutral.',
         ],
         photos: [
           {
             src: '/assets/photos/rocket-avionics.jpg',
             title: 'Integrated avionics',
-            caption: 'The avionics on one perfboard, labelled: accelerometer and gyroscope, microSD card reader, Heltec v4 controller, ESP32 controller, BMP585 altimeter and GPS.',
+            caption: 'The avionics on one perfboard, labeled: accelerometer and gyroscope, microSD card reader, Heltec v4 controller, ESP32 controller, BMP585 altimeter and GPS.',
             date: '2026',
             credit: '',
             alt: 'A hand holding a perfboard covered in small sensor and controller boards, wired together, with hand-lettered labels naming each one.',
@@ -697,61 +693,50 @@ export const projects = [
     ],
   },
   {
-    // REVIEW: drafted from the résumé (re-read 2026-12-24). Everything below
-    // restates its two bullets; nothing is extrapolated. The code is in a
-    // teammate's repo, so its link is the manual `source` field: `github` is only
+    // REVIEW: MANTA is what the site used to call the Camera Tracking Drone. Rewritten
+    // 2026-12-24 to the résumé's three bullets. What runs on which computer, the
+    // teammate and the consent rule are from the tracker's repo (`raspi` branch). That
+    // repo is a teammate's, so its link is the manual `source` field: `github` is only
     // for the bryanph4m repos that /sync-content refreshes.
-    // TODO: the résumé describes a 7-inch airframe, but the repo's README still
-    // says "a <=250 g drone". A 7-inch build is well over 250 g. Confirm which is
-    // current; the copy below follows the résumé.
-    // TODO: no photos yet. A bench shot of the tracking prototype or a CAD render
-    // would carry this entry, which is currently the only project with neither a
-    // figure nor a photo. The Approach and Result sections both have an empty
-    // `photos` slot ready for one.
-    id: 'camera-tracking-drone',
-    name: 'Camera Tracking Drone',
-    category: 'Hardware · Software',
-    // REVIEW: summary and team. No `role`: nothing says how the work was split.
-    summary: 'A real-time tracking pipeline and CAD design, validated on a Raspberry Pi bench prototype',
-    team: 'Two people',
-    specs: [
-      { lead: '7-inch autonomous tracking airframe', sub: 'follows only knowingly registered users' },
-      { lead: 'CUDA-accelerated YOLO11n detection', sub: 'ByteTrack persistent IDs across frames, real-time Python' },
-      { lead: 'Click-to-select targeting', sub: 'emits a normalized frame-center error signal' },
-      { lead: 'Validated Raspberry Pi prototype', sub: 'tracking pipeline and CAD design ahead of the airframe' },
-    ],
+    // TODO: the résumé says "for Raspberry Pi with CUDA-accelerated YOLO11n", but CUDA
+    // needs an NVIDIA GPU and the repo runs detection on the Pi's CPU. The text below
+    // follows the repo.
+    // TODO: no photos yet. A CATIA render of the airframe would carry this entry.
+    id: 'manta',
+    name: 'MANTA (VTOL UAV)',
+    category: 'Aircraft design · Computer vision',
+    summary: 'A blended wing-body VTOL aircraft, modeled in CATIA and sized across 400–700 mm wingspans',
     source: 'https://github.com/pateltaanish/Webcam-Tracker',
-    tools: ['Python', 'YOLO11n', 'CUDA', 'ByteTrack', 'Raspberry Pi', 'CAD'],
-    status: 'In development (bench prototype)',
+    tools: ['CATIA', 'Ansys', 'Python', 'YOLO11n', 'ByteTrack', 'Raspberry Pi'],
+    status: 'In development (design stage)',
     detail: [
       {
         heading: 'Objective',
         body: [
-          'The goal is a 7-inch autonomous drone that tracks a person and follows only users who have knowingly registered to be followed. Consent is the design constraint, not an afterthought bolted onto a tracker that works on anyone.',
+          'MANTA is a compact electric VTOL aircraft: it is meant to take off vertically, then cruise at high speed on its wing. Its onboard camera is there to track a chosen target, and the software identifies only people who have registered and given consent.',
         ],
       },
       {
         heading: 'Approach',
         body: [
-          // REVIEW: the first sentence now says it was built with a teammate.
-          'I am building it with a teammate, prototype first. The real-time Python pipeline runs CUDA-accelerated YOLO11n detection with ByteTrack for persistent identities across frames, and click-to-select targeting that emits a normalized frame-center error signal, the one number a flight controller needs to keep a subject centered.',
+          'The airframe is a blended wing-body with twin canted fins. I modeled it in CATIA 3DEXPERIENCE from 70 spline profiles, then ran parametric sizing studies across 400–700 mm wingspans to compare wing loading, structural mass and room for the avionics.',
+          "The tracking software is a real-time Python pipeline that I am building with a teammate. YOLO11n detects people, ByteTrack keeps each person's ID from frame to frame, and clicking on someone selects them as the target. The output is a normalized frame-center error signal, which says how far the target is from the middle of the picture. Detection is CUDA-accelerated on a desktop GPU. The same pipeline also runs on a Raspberry Pi 5, the computer chosen for the aircraft, where detection uses the CPU for now.",
         ],
         photos: [],
       },
       {
-        // NOTE: thin by necessity. The résumé records progress, not an outcome, so
-        // nothing beyond the bench validation is claimed here yet.
         heading: 'Result',
         body: [
-          'The tracking pipeline and the CAD design are validated on a Raspberry Pi bench setup. The airframe itself has not been built or flown, so the working prototype is the result so far.',
+          'The aircraft is still being designed and has not been built or flown. So far there is a CATIA airframe model, the sizing studies and a working tracking pipeline.',
         ],
         photos: [],
       },
     ],
     photos: [],
   },
-  // Every project on the résumé (re-read 2026-12-15) has an entry above: Navless,
-  // Camera Tracking Drone and RWF DAF Saturation Tank, plus Mission Launch Rocketry.
+  // Every project on the résumé (re-read 2026-12-24) has an entry above: Navless and
+  // MANTA, plus Mission Launch Rocketry. The RWF DAF Saturation Tank is no longer on
+  // the résumé; its entry stays until the author says otherwise.
   //
   // The author removed (2026-12-15) every software-only and hackathon project
   // except Navless, as not relevant to a mechanical-engineering portfolio:
@@ -970,16 +955,10 @@ export const resume = {
     {
       label: 'Education',
       entries: [
-        // REVIEW: the "transfer" qualifier was dropped to match the résumé, which
-        // says plainly "GPA: 4.0" under the UCLA heading. Nothing on the résumé
-        // supports calling it a transfer GPA, and the two read very differently to
-        // a recruiter. If it IS the transfer GPA, say so on the résumé first and
-        // then restore the word here. The date follows the résumé (re-read
-        // 2026-12-15): "Expected June 2028", with no start date.
-        // (flagged by /sync-content)
+        // REVIEW: GPA and date follow the résumé (re-read 2026-12-24).
         {
           title: 'UCLA, B.S. Mechanical Engineering',
-          sub: 'GPA 4.0 · Expected June 2028 · Los Angeles, CA',
+          sub: 'GPA 3.5 · Expected June 2028 · Los Angeles, CA',
         },
       ],
     },
@@ -1024,37 +1003,31 @@ export const resume = {
         },
       ],
     },
-    // REVIEW: mirrors the résumé's Projects section (re-read 2026-12-15): Navless ·
-    // Camera Tracking Drone · RWF DAF Saturation Tank. (reconciled by /sync-content)
+    // REVIEW: mirrors the résumé's Projects section (re-read 2026-12-24).
     {
       label: 'Projects',
       entries: [
         {
-          title: 'Navless · Camera Tracking Drone · RWF DAF Tank',
-          sub: '5th overall, Stanford DroneHacks · consent-gated drone tracking · municipal process design',
+          title: 'Navless · MANTA (VTOL UAV)',
+          sub: '5th overall, Stanford DroneHacks · blended wing-body VTOL aircraft',
         },
       ],
     },
     {
       label: 'Skills',
       entries: [
-        // REVIEW: set to the résumé's Technical Skills section exactly (re-read
-        // 2026-12-15), which is authoritative for skills. Dropped: TypeScript,
-        // JavaScript, HTML/CSS, MecAgent, Zoo.dev, PSpice, function generator,
-        // technical specifications and the whole Tools & Platforms line. Several
-        // site projects are TypeScript repos, so if those languages should be
-        // listed, add them to the résumé first. (reconciled by /sync-content)
+        // REVIEW: the résumé's Technical Skills section (re-read 2026-12-24).
         {
-          title: 'Languages',
-          sub: 'MATLAB, C++, Python',
+          title: 'Design & Simulation',
+          sub: 'SolidWorks, Onshape, AutoCAD, CATIA, Fusion 360, KiCad (PCB), Ansys (FEA), SimScale (CFD)',
         },
         {
-          title: 'Design',
-          sub: 'SolidWorks, Onshape, AutoCAD, CATIA, Fusion 360, Ansys, KiCad',
+          title: 'Manufacturing & Test',
+          sub: '3D printing, soldering, welding, caliper, micrometer, GD&T, prototyping, root cause analysis, mechanical systems, manufacturing processes, engineering drawings, Microsoft Office (data analysis)',
         },
         {
-          title: 'Manufacturing',
-          sub: '3D printing, soldering, welding, FEA, PCB design, microcontrollers, SimScale, microcomputers, computer vision, LTspice, oscilloscope, caliper, micrometer, GD&T, mechanical systems, manufacturing processes, engineering drawings',
+          title: 'Programming & Hardware',
+          sub: 'MATLAB, C++, Python, ESP32, Raspberry Pi, NVIDIA Jetson',
         },
       ],
     },

@@ -301,7 +301,7 @@ Notes:
 - Projects and Research sheets paginate automatically (`src/lib/pageFlow.js`)
   — longer entries flow onto extra flip-pages without touching desk code.
 - **Every project has the same five fields** (the rocket is the exception: its text
-  stays in its author's own shape, a lead with `sheets`, and the check skips it). Three prose sections in `detail`,
+  has a research entry's shape, a lead with `sheets`, and the check skips it). Three prose sections in `detail`,
   in this order and with these headings — **Objective** (what it set out to do
   and why), **Approach** (how it was built), **Result** (what it actually
   reached) — plus two small secondary fields, `tools` (a short list) and
