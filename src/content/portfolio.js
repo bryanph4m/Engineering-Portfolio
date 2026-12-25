@@ -109,38 +109,12 @@
 export const profile = {
   name: 'Bryan Pham',
   location: 'Los Angeles, CA',
-  // the one-line billing used on the cover sheet and as the article subtitle
+  // the Fields row of the About infobox
   disciplines: ['mechanical engineering', 'rocketry', 'ai', 'embedded systems'],
-  // each role is a lead phrase (with its connector) plus the emphasized org.
-  // `circled: true` gets the hand-drawn ellipse on the desk's index card;
-  // `section` cross-links the org in the simple mode's About article.
-  roles: [
-    { lead: 'Mechanical Engineering Student @ ', emphasis: 'UCLA', circled: true },
-    // The résumé's Experience entries, newest first (re-read 2026-12-15).
-    { lead: 'Chassis Subteam Engineer, ', emphasis: 'Bruin Formula Racing', section: 'resume' },
-    { lead: 'Undergraduate Student Researcher, ', emphasis: 'Warlaumont Lab', section: 'research' },
-    { lead: 'Design & Manufacturing Engineering Intern, ', emphasis: 'Mission College' },
-    { lead: 'President & Project Lead, ', emphasis: 'Mission Launch Rocketry', section: 'projects' },
-  ],
-  motto: 'design it on paper first & let the airframe speak for itself.',
-  // current focus; `section` is where the simple mode's About article links each one
-  now: [
-    { label: 'tilt/roll-control rocketry', section: 'research' },
-    { label: 'embedded systems', section: 'resume' },
-  ],
-  // Extended About prose for the simple/recruiter mode ONLY. The simple mode
-  // renders this as the article body after the generated lead; the desk's index
-  // card never reads it (there's no room on the card) and keeps to the fields
-  // above as its single source. Structure: an array of paragraph strings, one
-  // string per paragraph — matching the `detail`/`body` convention below. Leave
-  // empty to render just the lead.
-  // TODO: write the fuller About narrative here as an array of paragraph strings.
+  // The About article's text, one string per paragraph.
   extended: [
-    'Thanks for taking the time to check out my portfolio!',
-    'I am currently attending the University of California, Los Angeles as a Mechanical Engineering major after graduating with a few AS degrees from Mission College.',
-    'During my time at Mission College, I found an interest in amateur rocketry and embedded systems, which led me to co-found Mission Launch Rocketry, the only project-based engineering club on campus at the time, where I served as president.',
-    'The following summer, I was convinced to attend my first hackathon at UC Berkeley, where I realized I enjoyed both the hardware and software aspects of engineering.',
-    'I am excited to see where the future takes me and how UCLA can help me grow as an engineer. I am currently looking for internship opportunities.',
+    // REVIEW: the wording given in the recruiter-pass brief.
+    "I'm a mechanical engineering student at UCLA. I design car stands and weld fixtures for Bruin Formula Racing, and I build camera hardware for the Warlaumont Lab. Before UCLA I co-founded Mission Launch Rocketry at Mission College and led its 52 members. I spent summer 2026 there working on a high-power rocket with active tilt/roll control.",
   ],
   // Figures for the About section, in the shape documented at the top of this
   // file. Unlike `research.entries[].photos` (still simple-mode-only), these DO reach the
@@ -154,7 +128,6 @@ export const profile = {
       // can't tell where or when from the image alone. Name the place in the
       // caption if you want it called out, and confirm the date below.
       src: '/assets/photos/bryan-portrait.jpg',
-      title: 'Away from the desk',
       caption: 'Standing on the walkway up to a pagoda-topped stone memorial, with the inscription set in white across the lawn on either side.',
       date: '2026',
       credit: '',
@@ -164,8 +137,11 @@ export const profile = {
 }
 
 /**
- * Every project follows the same five-field shape. This is the standard for new
- * entries too — a project that doesn't fill all five isn't finished.
+ * The Projects article shows these in this order, so the first is the one a
+ * recruiter meets first.
+ *
+ * Every project except the rocket follows the same five-field shape. This is the
+ * standard for new entries too — a project that doesn't fill all five isn't finished.
  *
  *   detail: three sections, in this order and with these exact headings —
  *     Objective  what it set out to do, and why. The problem or the goal.
@@ -179,6 +155,11 @@ export const profile = {
  *           real status genuinely isn't knowable from the résumé or the repo;
  *           a guess is worse than a marker.
  *
+ * `summary` is the muted line under the heading: state a result or a number, not a
+ * category. Four optional fields, on research entries too, are infobox rows: `role`
+ * (what I did), `team`, `dates`, and `source` (a repo that isn't under bryanph4m;
+ * see `github` for those that are). Leave one out when it isn't known.
+ *
  * Each `detail` section also takes its own `photos: []`, in exactly the shape
  * documented at the top of this file. Approach and Result carry empty ones
  * ready to fill: drop a photo in there and it lands with that section in both
@@ -187,6 +168,185 @@ export const profile = {
  * below stays what it was: the entry's lead image.
  */
 export const projects = [
+  {
+    // The author keeps this entry's text himself: don't edit, shorten or fact-check
+    // it. It has a research entry's shape (lead, extended, sheets), not Objective /
+    // Approach / Result, and check:projects exempts it.
+    id: 'rocket',
+    title: 'Tilt/Roll-Control Rocket',
+    program: 'Mission College',
+    // REVIEW: infobox rows only. Role and dates are the résumé's; the rest is from
+    // this entry's own text.
+    role: 'Design & Manufacturing Engineering Intern',
+    team: 'Four students',
+    dates: 'June 2026 – Sept 2026',
+    status: 'Flight ready, not yet flown',
+    tools: ['SolidWorks', 'SimScale', 'Python', 'ESP32'],
+    org: 'Santa Clara, CA',
+    dwg: 'MC-001',
+    // the subsection lead; the vehicle → flight pipeline in one line
+    lead: 'SolidWorks airframe → SimScale CFD → an active tilt/roll control system for a high-powered model rocket.',
+    // full-sentence attribution the simple mode appends to the lead
+    credit: 'Built at Mission College as a Design & Manufacturing Engineering intern on a four-student team.',
+    // Extended Research prose for the simple/recruiter mode ONLY. The simple mode
+    // renders this as the subsection body after the lead; the desk blueprint never
+    // reads it and keeps to `lead`/`credit` plus the per-sheet notes below.
+    // Structure: an array of paragraph strings, one string per paragraph. Leave
+    // empty to render just the lead. Sourced from the Avionics-Bay project README
+    // (github.com/Thrust-Stack/Avionics-Bay).
+    // REVIEW: reconciled 2026-12-18 with the author's portfolio slideshow, which
+    // the author confirmed is up to date: four servo-driven canards (not a
+    // mirrored pair), a 915 MHz LoRa downlink, the Raspberry Pi removed on Jul 27,
+    // flight ready Jul 31, Aug 1 and 15 launches cancelled, launch planned for
+    // 01/02/27.
+    // TODO: the slideshow's signal path shows the ESP32 as the COMPUTE stage
+    // (roll 0°/s on board), while the prose below (from the README) runs the loop
+    // hardware-in-the-loop on a laptop. Confirm which is current and fix this
+    // paragraph and the 'control' sheet to match.
+    extended: [
+      'This is the avionics and control side of the tilt/roll-control rocket, an active system that keeps the airframe from spinning up in flight. Most rockets pick up roll from tiny fin misalignments, and left alone that roll builds through boost. The vehicle carries movable canards that deflect to generate a roll moment, and the job of the avionics bay is to read how fast the airframe is rolling and drive those canards to hold it near zero roll rate through boost and coast. It is built to fly on an AeroTech H219.',
+      'The bay runs on an ESP32 that handles both the sensors and the actuators. There is an IMU for angular rate and acceleration, a barometric altimeter for altitude, and a GPS, plus the four canard servos and a 915 MHz LoRa radio that downlinks telemetry to the ground station. An earlier build also carried a Raspberry Pi 5 for onboard camera capture, which came out on July 27. Instead of closing the whole loop on the ESP32, I run it hardware-in-the-loop: the board streams sensor data out at a fixed rate, a Python controller on a laptop works out the canard deflection, and the command comes back to the ESP32 to move the servos. That kept the flight code quick to iterate on and easy to log.',
+      'The flight controller estimates roll rate with a Kalman filter and fuses GPS, accelerometer, and barometer readings to track vertical velocity. It schedules its gain against that velocity so control authority scales with dynamic pressure rather than overreacting at low speed, and it only commands the canards when altitude, tilt, and telemetry freshness all check out, falling back to neutral otherwise. A second, more aggressive controller exists for restrained bench testing and deliberately skips the flight safety gates. At the moment roll control is the part that is actually implemented and tested on the bench. Tilt is estimated from the accelerometer but not yet actively controlled, and the rocket has not flown under power, so validating the loop in flight is the next step. The vehicle was flight ready on July 31. The launches planned for August 1 and 15 were cancelled, and the next is planned for January 2, 2027. The airframe and bay are modeled in SolidWorks.',
+    ],
+    // Simple-mode-only figures for this entry's intro (rendered after the
+    // lead, like `extended`). Per-page desk polaroids live on `sheets[].photos`
+    // below, not here. Same entry shape documented at the top of this file.
+    photos: [
+      {
+        slides: [
+          {
+            src: '/assets/photos/rocket-airframe.jpg',
+            focus: 'center 86%', // the rocket itself, below the screens
+            title: 'The airframe',
+            caption: 'The assembled airframe laid out beside its avionics, with the Raspberry Pi, radio boards, and servo being bench tested against live telemetry and the SolidWorks model.',
+            date: '2026',
+            credit: '',
+            alt: 'A model rocket airframe with its nose cone laid diagonally across a round table, surrounded by a Raspberry Pi, breadboarded electronics and a servo, with a monitor and laptops showing flight code, telemetry, and a SolidWorks model of the rocket.',
+            link: 'https://abgsccc-website.vercel.app/',
+          },
+          {
+            src: '/assets/photos/rocket-labelled-build.jpg',
+            title: 'The built airframe',
+            caption: 'The assembled rocket, labelled: ogive nose cone, reinforced tube, the servo fin can with its NACA 0012 airfoil canards, and the static fin can with NACA 0012 airfoil fins.',
+            date: '2026',
+            credit: '',
+            alt: 'A black and grey rocket held upright in a classroom, with hand-lettered labels pointing to the nose cone, reinforced tube, servo fin can, airfoil canards, static fin can and airfoil fins.',
+          },
+        ],
+      },
+    ],
+    // Per-sheet `sub`/`lead`/`notes` are the desk blueprint's copy (desk mode reads
+    // only those; see src/documents/content/research.js). Each sheet's `extended`
+    // is longer-form prose for the simple/recruiter mode ONLY — the simple mode
+    // renders it under that sheet's bullets, the desk never reads it. Same
+    // shape as the entry's `extended` above: an array of paragraph strings, one per
+    // paragraph. Sourced from the Avionics-Bay README
+    // (github.com/Thrust-Stack/Avionics-Bay); leave empty to render just the bullets.
+    sheets: [
+      {
+        id: 'vehicle',
+        title: 'Vehicle Overview',
+        sub: 'High-powered model rocket · tilt & roll control · SolidWorks',
+        // rendered verbatim (hand-lettered) on the desk, so stored verbatim
+        lead: 'objective: structural integrity with active tilt/roll control on board.',
+        notes: [],
+        extended: [
+          'This is the vehicle the whole program is built around, a high-powered model rocket from Thrust-Stack meant to fly on an AeroTech H219 and stay pointed straight instead of spinning up under thrust. The airframe pairs fixed airfoil fins at the tail with four servo-driven canards further forward, and those canards are the only surfaces the system actually drives. I modeled the full rocket in SolidWorks: the body tubes, nose cone, and couplers, the top and bottom avionics bay plates, and the mechanical bits around them like the servo mounts, bearings, the static fin and lower bearing mount, and a fin jig for repeatable alignment. An earlier build also carried a Raspberry Pi 5 and a Pi Camera Module 3 on their own mount for onboard video. The Pi came out on July 27. The real motor is left out of the model and stands in as an inert fake-motor part used only for mass and fit, since the project keeps no thrust curve on hand. Despite the tilt-and-roll name, the built vehicle only actively controls roll for now, with tilt read off the accelerometer but not yet driven.',
+        ],
+        photos: [
+          {
+            layout: 'wide',
+            src: '/assets/photos/rocket-cutaway.jpg',
+            plate: true,
+            title: 'Vehicle architecture',
+            caption: 'Section view of the SolidWorks airframe, tail to nose: stabilizing fins, parachute bay, canard fin can and avionics bay. A fin can spins on bearings so the structure avoids an adverse roll moment.',
+            date: '2026',
+            credit: '',
+            alt: 'Side section view of the rocket CAD model, showing the internal tubes, the fin can at the tail, the canard section in the middle and the long nose cone at the right.',
+          },
+          {
+            // TODO: name the three parts in the caption if you want them called
+            // out. The slideshow shows them without labels.
+            src: '/assets/photos/rocket-airframe-parts.png',
+            plate: true,
+            title: 'Parts from the 22-part assembly',
+            caption: 'Three of the parts I modeled in SolidWorks for the airframe, starting with the nose cone. The full assembly runs from body tubes and couplers to servo mounts, canard shaft bearings and a fin jig, at 1.0+ cal of stability.',
+            date: '2026',
+            credit: '',
+            alt: 'Three CAD parts side by side: a black ogive nose cone, a black cylindrical tube section with round holes, and a grey octagonal ring with four slots.',
+          },
+        ],
+      },
+      {
+        id: 'cfd',
+        title: 'CFD Validation',
+        sub: 'SimScale · aerodynamic performance before fabrication',
+        notes: [
+          'Validates drag, pressure distribution, and stability',
+          '162 CFD simulations run in SimScale',
+          'Simulated prior to fabrication',
+        ],
+        // REVIEW: the figure follows the résumé (re-read 2026-12-15): "Ran 162
+        // CFD simulations in SimScale". It replaces the earlier "3000+ hours of
+        // CFD", which the résumé no longer states. (reconciled by /sync-content)
+        extended: [
+          'Before anything got fabricated, the airframe went through CFD to check that the aerodynamics held up. The repo keeps a dedicated CFD variant of the SolidWorks assembly, cleaned up and exported to STEP so it drops into the solver without the mechanical detail that would choke a mesh, and the motor is stubbed out with an inert fake-motor part so it still contributes mass and fit without standing in as a real thrust source. I ran the aerodynamic work in SimScale. The point was to understand how the airframe and canards sit in the flow before committing to cut parts, so the fin and canard geometry could be settled on the model rather than discovered on the pad.',
+        ],
+        photos: [{ layout: 'gallery', slides: [
+          {
+            src: '/assets/photos/rocket-cfd-velocity.jpg',
+            plate: true,
+            title: 'SimScale velocity field',
+            caption: 'Velocity magnitude around the rocket in SimScale, one of the 162 CFD runs.',
+            date: '2026',
+            credit: '',
+            alt: 'SimScale screenshot with the simulation tree and filter panel on the left and the rocket on the right, coloured by velocity magnitude in a pale yellow flow field.',
+          },
+          {
+            src: '/assets/photos/rocket-roll-authority-curves.jpg',
+            plate: true,
+            title: 'Roll authority by canard deflection',
+            caption: 'Rotational acceleration against vertical velocity, one curve per canard deflection from 0.55° to 9.90°, across 33–113 m/s.',
+            date: '2026',
+            credit: '',
+            alt: 'Line chart titled Vertical Velocity vs Rotational Acceleration, with about eighteen coloured curves rising steeply from 40 to 110 m/s, one per canard angle.',
+          },
+          {
+            src: '/assets/photos/rocket-roll-authority-surface.jpg',
+            plate: true,
+            title: 'Modeled actuation response',
+            caption: 'The sweep as a surface, fit by α_roll ≈ 0.03338·V²·δ (R² ≈ 0.99917), predicting 14 to 4188 deg/s². Roll authority scales with dynamic pressure and linearly with deflection, which informed servo sizing and gain scheduling.',
+            date: '2026',
+            credit: '',
+            alt: 'Blue 3D surface plot rising in a curved wedge, with coloured data points from the CFD runs scattered across it.',
+          },
+        ] }],
+      },
+      {
+        id: 'control',
+        title: 'Tilt/Roll Control System',
+        sub: 'Micro-servos · IMU + altimeter avionics',
+        notes: [
+          'Micro-servos actuate the tilt/roll control system',
+          'IMU and altimeter feed live data from the avionics bay',
+          'Components integrated in the vehicle without compromising structure',
+        ],
+        extended: [
+          'The control system is what makes the rocket active, and it runs hardware-in-the-loop rather than closing everything on the board. The ESP32 streams sensor frames over USB serial at 115200, tagging IMU data at 20 Hz and ground-zeroed altitude at 10 Hz while passing the GPS NMEA through untouched. On the laptop, a logger called GPSReader records all of it to SQLite and rebroadcasts the packets on a local UDP port; the controller listens there, computes a canard angle, and sends back a short ROLL command on a second UDP port, which GPSReader relays to the board over the serial link it already owns. The ESP32 takes that single signed angle and drives the canard servos around a 90 degree neutral with direct PWM, clamped to plus or minus 15 degrees of travel. The flight controller keeps its own command tighter, near 7.5 degrees, and scales that authority with speed so it is not overreacting at low dynamic pressure. There is no hardware arm switch or pyro interlock anywhere in the firmware, so arming is entirely software gating in the host code, and the canards jump to neutral the instant the board boots.',
+        ],
+        photos: [
+          {
+            src: '/assets/photos/rocket-avionics.jpg',
+            title: 'Integrated avionics',
+            caption: 'The avionics on one perfboard, labelled: accelerometer and gyroscope, microSD card reader, Heltec v4 controller, ESP32 controller, BMP585 altimeter and GPS.',
+            date: '2026',
+            credit: '',
+            alt: 'A hand holding a perfboard covered in small sensor and controller boards, wired together, with hand-lettered labels naming each one.',
+          },
+        ],
+      },
+    ],
+  },
   // REVIEW: drafted 2026-12-18 from the résumé's Bruin Formula Racing bullets and
   // the author's portfolio slideshow (Bryan_Pham_Portfolio.pdf, "MK12 Car Stands"),
   // which the author confirmed is up to date. No repo, so no `github` sub-object.
@@ -196,7 +356,11 @@ export const projects = [
     id: 'mk12-car-stands',
     name: 'MK12 Car Stands',
     category: 'Mechanical · Ground Support',
-    summary: 'welded steel stands that lift MK.12 without touching the nosecone',
+    // REVIEW: summary, role, team and dates (the résumé's Bruin Formula Racing entry).
+    summary: 'Welded steel stands sized for 6× static load, with a 23 MPa peak joint stress',
+    role: 'Chassis Subteam Engineer',
+    team: 'Bruin Formula Racing, Chassis subteam',
+    dates: 'Sept 2026 – Present',
     specs: [
       { lead: 'Front and rear stands, Rev B', sub: 'welded steel, designed in SolidWorks for Bruin Formula Racing' },
       { lead: "Clears MK.12's nosecone", sub: 'no mounting to chassis tubes, so the aero package comes off easily' },
@@ -281,132 +445,6 @@ export const projects = [
       },
     ],
   },
-  {
-    // REVIEW: drafted from the résumé (re-read 2026-12-24). Everything below
-    // restates its two bullets; nothing is extrapolated. The code is in a
-    // teammate's repo, so its link is the manual `source` field: `github` is only
-    // for the bryanph4m repos that /sync-content refreshes.
-    // TODO: the résumé describes a 7-inch airframe, but the repo's README still
-    // says "a <=250 g drone". A 7-inch build is well over 250 g. Confirm which is
-    // current; the copy below follows the résumé.
-    // TODO: no photos yet. A bench shot of the tracking prototype or a CAD render
-    // would carry this entry, which is currently the only project with neither a
-    // figure nor a photo. The Approach and Result sections both have an empty
-    // `photos` slot ready for one.
-    id: 'camera-tracking-drone',
-    name: 'Camera Tracking Drone',
-    category: 'Hardware · Software',
-    summary: 'an autonomous drone that follows only the people it has been told to',
-    specs: [
-      { lead: '7-inch autonomous tracking airframe', sub: 'follows only knowingly registered users' },
-      { lead: 'CUDA-accelerated YOLO11n detection', sub: 'ByteTrack persistent IDs across frames, real-time Python' },
-      { lead: 'Click-to-select targeting', sub: 'emits a normalized frame-center error signal' },
-      { lead: 'Validated Raspberry Pi prototype', sub: 'tracking pipeline and CAD design ahead of the airframe' },
-    ],
-    source: 'https://github.com/pateltaanish/Webcam-Tracker',
-    tools: ['Python', 'YOLO11n', 'CUDA', 'ByteTrack', 'Raspberry Pi', 'CAD'],
-    status: 'In development (bench prototype)',
-    detail: [
-      {
-        heading: 'Objective',
-        body: [
-          'The goal is a 7-inch autonomous drone that tracks a person and follows only users who have knowingly registered to be followed — consent is the design constraint, not an afterthought bolted onto a tracker that works on anyone.',
-        ],
-      },
-      {
-        heading: 'Approach',
-        body: [
-          // REVIEW: the first sentence now says it was built with a teammate.
-          'I am building it with a teammate, prototype first. The real-time Python pipeline runs CUDA-accelerated YOLO11n detection with ByteTrack for persistent identities across frames, and click-to-select targeting that emits a normalized frame-center error signal, the one number a flight controller needs to keep a subject centered.',
-        ],
-        photos: [],
-      },
-      {
-        // NOTE: thin by necessity. The résumé records progress, not an outcome, so
-        // nothing beyond the bench validation is claimed here yet.
-        heading: 'Result',
-        body: [
-          'The tracking pipeline and the CAD design are validated on a Raspberry Pi bench setup. The airframe itself has not been built or flown, so the working prototype is the result so far.',
-        ],
-        photos: [],
-      },
-    ],
-    photos: [],
-  },
-  {
-    id: 'mission-launch-rocketry',
-    name: 'Mission Launch Rocketry',
-    category: 'Rocketry',
-    summary: 'co-founded & led a 52-member college rocketry club',
-    specs: [
-      // "Co-founder" per the résumé's role title; see the note in profile.roles
-      { lead: 'Co-founder & President', sub: 'Aug 2025 – Aug 2026 · budget + design-build-launch, concept → flight' },
-      { lead: 'Two-stage high-power rocket', sub: 'dual-deployment recovery (drogue + main)' },
-      { lead: 'EasyMini + EasyMega computers', sub: 'staged separation sequencing' },
-      { lead: 'SolidWorks · 3D printing', sub: 'microcontrollers + microcomputers' },
-      { lead: 'Minimum-diameter airframe, L2-class motor', sub: 'simulated top speed Mach 2.6' },
-    ],
-    tools: [
-      'SolidWorks', '3D printing', 'EasyMini', 'EasyMega',
-      'microcontrollers', 'microcomputers',
-    ],
-    status: 'Completed (term ended Aug 2026)',
-    // REVIEW: all three sections follow the résumé's bullets (re-read 2026-12-24).
-    // The two-stage rocket and the minimum-diameter airframe are separate bullets
-    // there, so the text never says they are one vehicle, or that they are two.
-    // TODO: say which it is, what flew, how high, and whether it was recovered.
-    // Until then none of that is claimed.
-    detail: [
-      {
-        heading: 'Objective',
-        body: [
-          'Mission Launch Rocketry was founded to give Mission College a project-based engineering club, the only one on campus at the time, and to build and launch what it designed rather than stopping on paper.',
-        ],
-      },
-      {
-        heading: 'Approach',
-        body: [
-          'I integrated the dual-deployment recovery system, with drogue and main parachutes, in a two-stage high-power rocket. EasyMini and EasyMega flight computers sequence its staged separation.',
-          'I also designed a minimum-diameter airframe in SolidWorks for a maximum-velocity rocket with an L2-class motor. Its simulated top speed is Mach 2.6.',
-          'Parts were designed in SolidWorks and 3D printed, with microcontrollers and microcomputers carrying the electronics. As co-founder and president from August 2025 to August 2026, I managed the club budget.',
-        ],
-        photos: [],
-      },
-      {
-        heading: 'Result',
-        body: [
-          'The club grew to 52 members. I directed its design-build-launch projects from concept through flight and coordinated three project and promotional events.',
-        ],
-        photos: [],
-      },
-    ],
-    photos: [
-      {
-        layout: 'gallery',
-        slides: [
-          {
-            // TODO: the filename says launch day, but the photo is a garage build
-            // shot, no pad or rail in frame. If this was taken the morning of a
-            // launch, say so here and the caption can call that out.
-            src: '/assets/photos/mlr-launch-day.jpg',
-            title: 'The finished airframe',
-            caption: 'The assembled two-stage rocket standing in the garage it was built in, next to the printer, drills, and recovery gear that went into it.',
-            date: '2026',
-            credit: 'Mission Launch Rocketry',
-            alt: 'A tall black two-stage model rocket standing upright on a work table in an open garage, with a 3D printer, cordless drills, cardboard boxes, and a spare body tube around it.',
-          },
-          {
-            src: '/assets/photos/mlr-team.jpg',
-            title: 'Recruiting on campus',
-            caption: 'Two of us at the club table on campus, with an airframe stood up behind the sign-up poster and stickers out for anyone who stopped by.',
-            date: '2026',
-            credit: '',
-            alt: 'Two college students sitting at a black table indoors with a Mission Launch Rocketry poster, a large orange and black rocket standing on the table, and stickers spread across it.',
-          },
-        ],
-      },
-    ],
-  },
   // REVIEW: drafted by /sync-content on 2026-12-15 from the résumé (its first
   // project) and the repo README. Award and the 113.5 → 2.4 cm landing figure are
   // the résumé's. Bryan's part (testing: the master sim, FlyX Lab, camera pad
@@ -416,7 +454,12 @@ export const projects = [
     id: 'navless',
     name: 'Navless',
     category: 'Hardware · Software',
-    summary: '5th overall · Stanford DroneHacks',
+    // REVIEW: summary, role and team (from Approach and Result below). The year is
+    // the figures' own; the résumé gives no dates.
+    summary: '5th overall at Stanford DroneHacks, with landing error cut from 113.5 cm to 2.4 cm in simulation',
+    role: 'Testing: simulation harness, landing pad detector, flight-day checks',
+    team: 'Five people',
+    dates: '2026',
     // substring of `summary` the desk sheet circles in red; must appear verbatim
     highlight: '5th overall',
     // Auto-managed by /sync-content — refreshed from the GitHub API. Do not
@@ -488,6 +531,84 @@ export const projects = [
     ],
   },
   {
+    id: 'mission-launch-rocketry',
+    name: 'Mission Launch Rocketry',
+    category: 'Rocketry',
+    // REVIEW: summary, role, team and dates, all from the résumé.
+    summary: 'A 52-member club, and a minimum-diameter airframe with a simulated top speed of Mach 2.6',
+    role: 'Co-founder, President & Project Lead',
+    team: '52 members',
+    dates: 'Aug 2025 – Aug 2026',
+    specs: [
+      // The résumé's title is "President & Project Lead"; its bullet says "Co-founded".
+      { lead: 'Co-founder & President', sub: 'Aug 2025 – Aug 2026 · budget + design-build-launch, concept → flight' },
+      { lead: 'Two-stage high-power rocket', sub: 'dual-deployment recovery (drogue + main)' },
+      { lead: 'EasyMini + EasyMega computers', sub: 'staged separation sequencing' },
+      { lead: 'SolidWorks · 3D printing', sub: 'microcontrollers + microcomputers' },
+      { lead: 'Minimum-diameter airframe, L2-class motor', sub: 'simulated top speed Mach 2.6' },
+    ],
+    tools: [
+      'SolidWorks', '3D printing', 'EasyMini', 'EasyMega',
+      'microcontrollers', 'microcomputers',
+    ],
+    status: 'Completed (term ended Aug 2026)',
+    // REVIEW: all three sections follow the résumé's bullets (re-read 2026-12-24).
+    // The two-stage rocket and the minimum-diameter airframe are separate bullets
+    // there, so the text never says they are one vehicle, or that they are two.
+    // TODO: say which it is, what flew, how high, and whether it was recovered.
+    // Until then none of that is claimed.
+    detail: [
+      {
+        heading: 'Objective',
+        body: [
+          'Mission Launch Rocketry was founded to give Mission College a project-based engineering club, the only one on campus at the time, and to build and launch what it designed rather than stopping on paper.',
+        ],
+      },
+      {
+        heading: 'Approach',
+        body: [
+          'I integrated the dual-deployment recovery system, with drogue and main parachutes, in a two-stage high-power rocket. EasyMini and EasyMega flight computers sequence its staged separation.',
+          'I also designed a minimum-diameter airframe in SolidWorks for a maximum-velocity rocket with an L2-class motor. Its simulated top speed is Mach 2.6.',
+          'Parts were designed in SolidWorks and 3D printed, with microcontrollers and microcomputers carrying the electronics. As co-founder and president from August 2025 to August 2026, I managed the club budget.',
+        ],
+        photos: [],
+      },
+      {
+        heading: 'Result',
+        body: [
+          'The club grew to 52 members. I directed its design-build-launch projects from concept through flight and coordinated three project and promotional events.',
+        ],
+        photos: [],
+      },
+    ],
+    photos: [
+      {
+        layout: 'gallery',
+        slides: [
+          {
+            // TODO: the filename says launch day, but the photo is a garage build
+            // shot, no pad or rail in frame. If this was taken the morning of a
+            // launch, say so here and the caption can call that out.
+            src: '/assets/photos/mlr-launch-day.jpg',
+            title: 'The finished airframe',
+            caption: 'The assembled two-stage rocket standing in the garage it was built in, next to the printer, drills, and recovery gear that went into it.',
+            date: '2026',
+            credit: 'Mission Launch Rocketry',
+            alt: 'A tall black two-stage model rocket standing upright on a work table in an open garage, with a 3D printer, cordless drills, cardboard boxes, and a spare body tube around it.',
+          },
+          {
+            src: '/assets/photos/mlr-team.jpg',
+            title: 'Recruiting on campus',
+            caption: 'Two of us at the club table on campus, with an airframe stood up behind the sign-up poster and stickers out for anyone who stopped by.',
+            date: '2026',
+            credit: '',
+            alt: 'Two college students sitting at a black table indoors with a Mission Launch Rocketry poster, a large orange and black rocket standing on the table, and stickers spread across it.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     // REVIEW: drafted from the résumé (re-read 2026-09-02), the only source —
     // this is drafting work, not a repo, so there is no `github` sub-object.
     // Every number below is the résumé's own. (drafted by /sync-content)
@@ -500,7 +621,10 @@ export const projects = [
     name: 'RWF DAF Saturation Tank',
     // REVIEW: says it was coursework, as the drawing set itself does.
     category: 'Class project (EGR 25) · Mechanical and electrical',
-    summary: 'replacement-in-kind design for a regional wastewater facility',
+    // REVIEW: summary, role and dates (the résumé, and the sheets' title blocks).
+    summary: '3 of 12 AutoCAD sheets for a class project, covering 42 valves, 14 check valves and 4 pumps',
+    role: 'Designed and drew 3 of the 12 sheets',
+    dates: 'Nov 2025',
     specs: [
       { lead: 'DAF saturation tank, replacement in kind', sub: 'San José–Santa Clara Regional Wastewater Facility' },
       { lead: 'Drafted 3 of 12 engineering sheets', sub: 'process mechanical · P&ID · electrical single-line' },
@@ -569,6 +693,60 @@ export const projects = [
         ],
       },
     ],
+  },
+  {
+    // REVIEW: drafted from the résumé (re-read 2026-12-24). Everything below
+    // restates its two bullets; nothing is extrapolated. The code is in a
+    // teammate's repo, so its link is the manual `source` field: `github` is only
+    // for the bryanph4m repos that /sync-content refreshes.
+    // TODO: the résumé describes a 7-inch airframe, but the repo's README still
+    // says "a <=250 g drone". A 7-inch build is well over 250 g. Confirm which is
+    // current; the copy below follows the résumé.
+    // TODO: no photos yet. A bench shot of the tracking prototype or a CAD render
+    // would carry this entry, which is currently the only project with neither a
+    // figure nor a photo. The Approach and Result sections both have an empty
+    // `photos` slot ready for one.
+    id: 'camera-tracking-drone',
+    name: 'Camera Tracking Drone',
+    category: 'Hardware · Software',
+    // REVIEW: summary and team. No `role`: nothing says how the work was split.
+    summary: 'A real-time tracking pipeline and CAD design, validated on a Raspberry Pi bench prototype',
+    team: 'Two people',
+    specs: [
+      { lead: '7-inch autonomous tracking airframe', sub: 'follows only knowingly registered users' },
+      { lead: 'CUDA-accelerated YOLO11n detection', sub: 'ByteTrack persistent IDs across frames, real-time Python' },
+      { lead: 'Click-to-select targeting', sub: 'emits a normalized frame-center error signal' },
+      { lead: 'Validated Raspberry Pi prototype', sub: 'tracking pipeline and CAD design ahead of the airframe' },
+    ],
+    source: 'https://github.com/pateltaanish/Webcam-Tracker',
+    tools: ['Python', 'YOLO11n', 'CUDA', 'ByteTrack', 'Raspberry Pi', 'CAD'],
+    status: 'In development (bench prototype)',
+    detail: [
+      {
+        heading: 'Objective',
+        body: [
+          'The goal is a 7-inch autonomous drone that tracks a person and follows only users who have knowingly registered to be followed — consent is the design constraint, not an afterthought bolted onto a tracker that works on anyone.',
+        ],
+      },
+      {
+        heading: 'Approach',
+        body: [
+          // REVIEW: the first sentence now says it was built with a teammate.
+          'I am building it with a teammate, prototype first. The real-time Python pipeline runs CUDA-accelerated YOLO11n detection with ByteTrack for persistent identities across frames, and click-to-select targeting that emits a normalized frame-center error signal, the one number a flight controller needs to keep a subject centered.',
+        ],
+        photos: [],
+      },
+      {
+        // NOTE: thin by necessity. The résumé records progress, not an outcome, so
+        // nothing beyond the bench validation is claimed here yet.
+        heading: 'Result',
+        body: [
+          'The tracking pipeline and the CAD design are validated on a Raspberry Pi bench setup. The airframe itself has not been built or flown, so the working prototype is the result so far.',
+        ],
+        photos: [],
+      },
+    ],
+    photos: [],
   },
   // Every project on the résumé (re-read 2026-12-15) has an entry above: Navless,
   // Camera Tracking Drone and RWF DAF Saturation Tank, plus Mission Launch Rocketry.
@@ -702,175 +880,6 @@ export const research = {
   // the drafting title block on that entry's sheets; `program` and `org` are also
   // the Institution and Location rows of its simple-mode infobox.
   entries: [
-    {
-      id: 'rocket',
-      title: 'Tilt/Roll-Control Rocket',
-      program: 'Mission College',
-      org: 'Santa Clara, CA',
-      dwg: 'MC-001',
-      // the subsection lead; the vehicle → flight pipeline in one line
-      lead: 'SolidWorks airframe → SimScale CFD → an active tilt/roll control system for a high-powered model rocket.',
-      // full-sentence attribution the simple mode appends to the lead
-      credit: 'Built at Mission College as a Design & Manufacturing Engineering intern on a four-student team.',
-      // Extended Research prose for the simple/recruiter mode ONLY. The simple mode
-      // renders this as the subsection body after the lead; the desk blueprint never
-      // reads it and keeps to `lead`/`credit` plus the per-sheet notes below.
-      // Structure: an array of paragraph strings, one string per paragraph. Leave
-      // empty to render just the lead. Sourced from the Avionics-Bay project README
-      // (github.com/Thrust-Stack/Avionics-Bay).
-      // REVIEW: reconciled 2026-12-18 with the author's portfolio slideshow, which
-      // the author confirmed is up to date: four servo-driven canards (not a
-      // mirrored pair), a 915 MHz LoRa downlink, the Raspberry Pi removed on Jul 27,
-      // flight ready Jul 31, Aug 1 and 15 launches cancelled, launch planned for
-      // 01/02/27.
-      // TODO: the slideshow's signal path shows the ESP32 as the COMPUTE stage
-      // (roll 0°/s on board), while the prose below (from the README) runs the loop
-      // hardware-in-the-loop on a laptop. Confirm which is current and fix this
-      // paragraph and the 'control' sheet to match.
-      extended: [
-        'This is the avionics and control side of the tilt/roll-control rocket, an active system that keeps the airframe from spinning up in flight. Most rockets pick up roll from tiny fin misalignments, and left alone that roll builds through boost. The vehicle carries movable canards that deflect to generate a roll moment, and the job of the avionics bay is to read how fast the airframe is rolling and drive those canards to hold it near zero roll rate through boost and coast. It is built to fly on an AeroTech H219.',
-        'The bay runs on an ESP32 that handles both the sensors and the actuators. There is an IMU for angular rate and acceleration, a barometric altimeter for altitude, and a GPS, plus the four canard servos and a 915 MHz LoRa radio that downlinks telemetry to the ground station. An earlier build also carried a Raspberry Pi 5 for onboard camera capture, which came out on July 27. Instead of closing the whole loop on the ESP32, I run it hardware-in-the-loop: the board streams sensor data out at a fixed rate, a Python controller on a laptop works out the canard deflection, and the command comes back to the ESP32 to move the servos. That kept the flight code quick to iterate on and easy to log.',
-        'The flight controller estimates roll rate with a Kalman filter and fuses GPS, accelerometer, and barometer readings to track vertical velocity. It schedules its gain against that velocity so control authority scales with dynamic pressure rather than overreacting at low speed, and it only commands the canards when altitude, tilt, and telemetry freshness all check out, falling back to neutral otherwise. A second, more aggressive controller exists for restrained bench testing and deliberately skips the flight safety gates. At the moment roll control is the part that is actually implemented and tested on the bench. Tilt is estimated from the accelerometer but not yet actively controlled, and the rocket has not flown under power, so validating the loop in flight is the next step. The vehicle was flight ready on July 31. The launches planned for August 1 and 15 were cancelled, and the next is planned for January 2, 2027. The airframe and bay are modeled in SolidWorks.',
-      ],
-      // Simple-mode-only figures for this entry's intro (rendered after the
-      // lead, like `extended`). Per-page desk polaroids live on `sheets[].photos`
-      // below, not here. Same entry shape documented at the top of this file.
-      photos: [
-        {
-          slides: [
-            {
-              src: '/assets/photos/rocket-airframe.jpg',
-              focus: 'center 86%', // the rocket itself, below the screens
-              title: 'The airframe',
-              caption: 'The assembled airframe laid out beside its avionics, with the Raspberry Pi, radio boards, and servo being bench tested against live telemetry and the SolidWorks model.',
-              date: '2026',
-              credit: '',
-              alt: 'A model rocket airframe with its nose cone laid diagonally across a round table, surrounded by a Raspberry Pi, breadboarded electronics and a servo, with a monitor and laptops showing flight code, telemetry, and a SolidWorks model of the rocket.',
-              link: 'https://abgsccc-website.vercel.app/',
-            },
-            {
-              src: '/assets/photos/rocket-labelled-build.jpg',
-              title: 'The built airframe',
-              caption: 'The assembled rocket, labelled: ogive nose cone, reinforced tube, the servo fin can with its NACA 0012 airfoil canards, and the static fin can with NACA 0012 airfoil fins.',
-              date: '2026',
-              credit: '',
-              alt: 'A black and grey rocket held upright in a classroom, with hand-lettered labels pointing to the nose cone, reinforced tube, servo fin can, airfoil canards, static fin can and airfoil fins.',
-            },
-          ],
-        },
-      ],
-      // Per-sheet `sub`/`lead`/`notes` are the desk blueprint's copy (desk mode reads
-      // only those; see src/documents/content/research.js). Each sheet's `extended`
-      // is longer-form prose for the simple/recruiter mode ONLY — the simple mode
-      // renders it under that sheet's bullets, the desk never reads it. Same
-      // shape as the entry's `extended` above: an array of paragraph strings, one per
-      // paragraph. Sourced from the Avionics-Bay README
-      // (github.com/Thrust-Stack/Avionics-Bay); leave empty to render just the bullets.
-      sheets: [
-        {
-          id: 'vehicle',
-          title: 'Vehicle Overview',
-          sub: 'High-powered model rocket · tilt & roll control · SolidWorks',
-          // rendered verbatim (hand-lettered) on the desk, so stored verbatim
-          lead: 'objective: structural integrity with active tilt/roll control on board.',
-          notes: [],
-          extended: [
-            'This is the vehicle the whole program is built around, a high-powered model rocket from Thrust-Stack meant to fly on an AeroTech H219 and stay pointed straight instead of spinning up under thrust. The airframe pairs fixed airfoil fins at the tail with four servo-driven canards further forward, and those canards are the only surfaces the system actually drives. I modeled the full rocket in SolidWorks: the body tubes, nose cone, and couplers, the top and bottom avionics bay plates, and the mechanical bits around them like the servo mounts, bearings, the static fin and lower bearing mount, and a fin jig for repeatable alignment. An earlier build also carried a Raspberry Pi 5 and a Pi Camera Module 3 on their own mount for onboard video. The Pi came out on July 27. The real motor is left out of the model and stands in as an inert fake-motor part used only for mass and fit, since the project keeps no thrust curve on hand. Despite the tilt-and-roll name, the built vehicle only actively controls roll for now, with tilt read off the accelerometer but not yet driven.',
-          ],
-          photos: [
-            {
-              layout: 'wide',
-              src: '/assets/photos/rocket-cutaway.jpg',
-              plate: true,
-              title: 'Vehicle architecture',
-              caption: 'Section view of the SolidWorks airframe, tail to nose: stabilizing fins, parachute bay, canard fin can and avionics bay. A fin can spins on bearings so the structure avoids an adverse roll moment.',
-              date: '2026',
-              credit: '',
-              alt: 'Side section view of the rocket CAD model, showing the internal tubes, the fin can at the tail, the canard section in the middle and the long nose cone at the right.',
-            },
-            {
-              // TODO: name the three parts in the caption if you want them called
-              // out. The slideshow shows them without labels.
-              src: '/assets/photos/rocket-airframe-parts.png',
-              plate: true,
-              title: 'Parts from the 22-part assembly',
-              caption: 'Three of the parts I modeled in SolidWorks for the airframe, starting with the nose cone. The full assembly runs from body tubes and couplers to servo mounts, canard shaft bearings and a fin jig, at 1.0+ cal of stability.',
-              date: '2026',
-              credit: '',
-              alt: 'Three CAD parts side by side: a black ogive nose cone, a black cylindrical tube section with round holes, and a grey octagonal ring with four slots.',
-            },
-          ],
-        },
-        {
-          id: 'cfd',
-          title: 'CFD Validation',
-          sub: 'SimScale · aerodynamic performance before fabrication',
-          notes: [
-            'Validates drag, pressure distribution, and stability',
-            '162 CFD simulations run in SimScale',
-            'Simulated prior to fabrication',
-          ],
-          // REVIEW: the figure follows the résumé (re-read 2026-12-15): "Ran 162
-          // CFD simulations in SimScale". It replaces the earlier "3000+ hours of
-          // CFD", which the résumé no longer states. (reconciled by /sync-content)
-          extended: [
-            'Before anything got fabricated, the airframe went through CFD to check that the aerodynamics held up. The repo keeps a dedicated CFD variant of the SolidWorks assembly, cleaned up and exported to STEP so it drops into the solver without the mechanical detail that would choke a mesh, and the motor is stubbed out with an inert fake-motor part so it still contributes mass and fit without standing in as a real thrust source. I ran the aerodynamic work in SimScale. The point was to understand how the airframe and canards sit in the flow before committing to cut parts, so the fin and canard geometry could be settled on the model rather than discovered on the pad.',
-          ],
-          photos: [{ layout: 'gallery', slides: [
-            {
-              src: '/assets/photos/rocket-cfd-velocity.jpg',
-              plate: true,
-              title: 'SimScale velocity field',
-              caption: 'Velocity magnitude around the rocket in SimScale, one of the 162 CFD runs.',
-              date: '2026',
-              credit: '',
-              alt: 'SimScale screenshot with the simulation tree and filter panel on the left and the rocket on the right, coloured by velocity magnitude in a pale yellow flow field.',
-            },
-            {
-              src: '/assets/photos/rocket-roll-authority-curves.jpg',
-              plate: true,
-              title: 'Roll authority by canard deflection',
-              caption: 'Rotational acceleration against vertical velocity, one curve per canard deflection from 0.55° to 9.90°, across 33–113 m/s.',
-              date: '2026',
-              credit: '',
-              alt: 'Line chart titled Vertical Velocity vs Rotational Acceleration, with about eighteen coloured curves rising steeply from 40 to 110 m/s, one per canard angle.',
-            },
-            {
-              src: '/assets/photos/rocket-roll-authority-surface.jpg',
-              plate: true,
-              title: 'Modeled actuation response',
-              caption: 'The sweep as a surface, fit by α_roll ≈ 0.03338·V²·δ (R² ≈ 0.99917), predicting 14 to 4188 deg/s². Roll authority scales with dynamic pressure and linearly with deflection, which informed servo sizing and gain scheduling.',
-              date: '2026',
-              credit: '',
-              alt: 'Blue 3D surface plot rising in a curved wedge, with coloured data points from the CFD runs scattered across it.',
-            },
-          ] }],
-        },
-        {
-          id: 'control',
-          title: 'Tilt/Roll Control System',
-          sub: 'Micro-servos · IMU + altimeter avionics',
-          notes: [
-            'Micro-servos actuate the tilt/roll control system',
-            'IMU and altimeter feed live data from the avionics bay',
-            'Components integrated in the vehicle without compromising structure',
-          ],
-          extended: [
-            'The control system is what makes the rocket active, and it runs hardware-in-the-loop rather than closing everything on the board. The ESP32 streams sensor frames over USB serial at 115200, tagging IMU data at 20 Hz and ground-zeroed altitude at 10 Hz while passing the GPS NMEA through untouched. On the laptop, a logger called GPSReader records all of it to SQLite and rebroadcasts the packets on a local UDP port; the controller listens there, computes a canard angle, and sends back a short ROLL command on a second UDP port, which GPSReader relays to the board over the serial link it already owns. The ESP32 takes that single signed angle and drives the canard servos around a 90 degree neutral with direct PWM, clamped to plus or minus 15 degrees of travel. The flight controller keeps its own command tighter, near 7.5 degrees, and scales that authority with speed so it is not overreacting at low dynamic pressure. There is no hardware arm switch or pyro interlock anywhere in the firmware, so arming is entirely software gating in the host code, and the canards jump to neutral the instant the board boots.',
-          ],
-          photos: [
-            {
-              src: '/assets/photos/rocket-avionics.jpg',
-              title: 'Integrated avionics',
-              caption: 'The avionics on one perfboard, labelled: accelerometer and gyroscope, microSD card reader, Heltec v4 controller, ESP32 controller, BMP585 altimeter and GPS.',
-              date: '2026',
-              credit: '',
-              alt: 'A hand holding a perfboard covered in small sensor and controller boards, wired together, with hand-lettered labels naming each one.',
-            },
-          ],
-        },
-      ],
-    },
     // REVIEW: rewritten to the résumé (re-read 2026-12-15), which is authoritative
     // for experience. It replaces the author's 2026-11-02 draft, which described a
     // BLE remote for "the lab's wearable". The résumé says ESP-NOW, and head-mounted
@@ -880,11 +889,16 @@ export const research = {
     {
       id: 'warlaumont-camera-remote',
       title: 'Wireless Camera Remote',
-      sub: 'UCLA Warlaumont Emergence of Communication Lab · Oct 2026 – present',
-      program: 'UCLA',
+      // REVIEW: the muted line, the infobox rows (from the résumé) and the lead,
+      // which used to open with "objective: one remote that keeps...".
+      sub: 'A custom remote with an estimated 300-day battery life on a 500 mAh LiPo',
+      program: 'UCLA, Warlaumont Emergence of Communication Lab',
+      role: 'Undergraduate Student Researcher',
+      dates: 'Oct 2026 – Present',
+      tools: ['KiCad', 'SolidWorks', 'XIAO ESP32-C3', 'ESP-NOW'],
       org: 'Los Angeles, CA',
       dwg: 'WL-001',
-      lead: "objective: one remote that keeps the lab's cameras recording in sync.",
+      lead: "A wireless remote that keeps the lab's head-mounted and tripod cameras recording in sync.",
       notes: [
         'XIAO ESP32-C3 remote over ESP-NOW',
         'Controls recording and privacy mode on head-mounted and tripod cameras',
@@ -973,23 +987,38 @@ export const resume = {
     // Lead"). "Co-founded" stays in the sub line, because the résumé's own bullet
     // says so. (reconciled by /sync-content)
     {
+      // The About article's Experience table. `work` is one line, and its
+      // [[double brackets]] link to the project or research entry named by `id`.
       label: 'Experience',
       entries: [
+        // REVIEW: the `work` lines, from the résumé's bullets.
         {
-          title: 'Bruin Formula Racing (UCLA), Chassis Subteam Engineer',
-          sub: 'Sept 2026 – Present · Los Angeles, CA · car stands and weld fixtures in SolidWorks · welded steel frame validated in Ansys',
+          id: 'mk12-car-stands',
+          role: 'Chassis Subteam Engineer',
+          org: 'Bruin Formula Racing (UCLA)',
+          dates: 'Sept 2026 – Present',
+          work: 'Designing and manufacturing the [[MK12 car stands]], and designing SolidWorks weld fixtures for the in-house chassis',
         },
         {
-          title: 'UCLA Warlaumont Lab, Undergraduate Student Researcher',
-          sub: 'Oct 2026 – Present · Los Angeles, CA · ESP-NOW wireless camera remote · KiCad PCB · PETG enclosure',
+          id: 'warlaumont-camera-remote',
+          role: 'Undergraduate Student Researcher',
+          org: 'Warlaumont Lab (UCLA)',
+          dates: 'Oct 2026 – Present',
+          work: 'Built a [[wireless camera remote]] with a custom KiCad PCB and a two-part PETG enclosure',
         },
         {
-          title: 'Mission College, Design & Manufacturing Engineering Intern',
-          sub: 'June 2026 – Sept 2026 · Santa Clara, CA · high-power rocket airframe · SolidWorks · 162 SimScale CFD runs · active roll control',
+          id: 'rocket',
+          role: 'Design & Manufacturing Engineering Intern',
+          org: 'Mission College',
+          dates: 'June 2026 – Sept 2026',
+          work: 'Designed the airframe of a [[high-power rocket]] as a 22-part SolidWorks assembly, ran 162 CFD simulations and built its roll-control loop',
         },
         {
-          title: 'Mission Launch Rocketry, President & Project Lead',
-          sub: 'Aug 2025 – Aug 2026 · Santa Clara, CA · co-founded · 52 members · budget, events, and design-build-launch from concept to flight',
+          id: 'mission-launch-rocketry',
+          role: 'President & Project Lead',
+          org: 'Mission Launch Rocketry (Mission College)',
+          dates: 'Aug 2025 – Aug 2026',
+          work: 'Co-founded [[the club]], led its 52 members, managed the budget and directed its design-build-launch projects',
         },
       ],
     },
@@ -1061,7 +1090,7 @@ export const contact = {
  * that has a photo. `npm run check:projects` fails on an id that doesn't exist.
  */
 export const mainPage = {
-  // REVIEW: both halves are from profile.roles and profile.extended.
+  // REVIEW: the degree is the résumé's.
   tagline: 'Mechanical engineering student at UCLA, looking for internship opportunities.',
   featured: 'rocket',
   news: [

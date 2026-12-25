@@ -7,7 +7,8 @@
  *
  * Every project carries three prose sections (Objective / Approach / Result)
  * plus two secondary fields (`tools`, `status`). That convention is only worth
- * anything if something fails when it is broken, so this asserts it.
+ * anything if something fails when it is broken, so this asserts it. The rocket is
+ * exempt from the three sections: its author keeps that text in its own shape.
  *
  * (It also checked the 3D desk's flip-page pagination until the desk was
  * disconnected on 2026-12-15; that half is in git history if the desk returns.)
@@ -15,7 +16,7 @@
  * Run it with `npm run check:projects`. It builds through Vite for SSR first,
  * because the content modules are Vite modules.
  */
-import { mainPage, profile, projects, research } from '../src/content/portfolio.js'
+import { mainPage, profile, projects, research, resume } from '../src/content/portfolio.js'
 
 const SECTIONS = ['Objective', 'Approach', 'Result']
 
@@ -25,7 +26,7 @@ const fail = (msg) => problems.push(msg)
 // ---- 1. the five-field shape ----
 for (const p of projects) {
   const headings = (p.detail ?? []).map((s) => s.heading)
-  if (String(headings) !== String(SECTIONS)) {
+  if (p.id !== 'rocket' && String(headings) !== String(SECTIONS)) {
     fail(`${p.id}: detail headings are [${headings}], expected [${SECTIONS}]`)
   }
   for (const sec of p.detail ?? []) {
@@ -41,19 +42,21 @@ for (const p of projects) {
 const slides = (list) => (list ?? []).flatMap((p) => p.slides ?? [p])
 const photos = [
   ...slides(profile.photos),
-  ...projects.flatMap((p) => [p, ...p.detail]).flatMap((s) => slides(s.photos)),
-  ...research.entries.flatMap((e) => [e, ...(e.sheets ?? [])]).flatMap((s) => slides(s.photos)),
+  ...[...projects, ...research.entries]
+    .flatMap((e) => [e, ...(e.detail ?? e.sheets ?? [])]).flatMap((s) => slides(s.photos)),
 ]
 for (const { src } of photos) {
   if (!__PHOTO_SIZES__[src]) fail(`${src}: not a PNG or JPEG in public/assets/photos`)
 }
 
-// ---- 3. the Main Page's ids, and one [[link]] per news item and hook ----
+// ---- 3. ids that point at an entry, and one [[link]] per linked text ----
 const ids = [...projects, ...research.entries].map((e) => e.id)
 if (!ids.includes(mainPage.featured)) fail(`mainPage.featured: no entry called '${mainPage.featured}'`)
-for (const { id, text } of [...mainPage.news, ...mainPage.didYouKnow]) {
-  if (!ids.includes(id)) fail(`mainPage: no entry called '${id}'`)
-  if (!/^[^[\]]*\[\[[^[\]]+\]\][^[\]]*$/.test(text)) fail(`mainPage: needs exactly one [[link]]: ${text}`)
+const jobs = resume.sections.find((s) => s.label === 'Experience').entries
+const linked = [...mainPage.news, ...mainPage.didYouKnow, ...jobs.map((j) => ({ id: j.id, text: j.work }))]
+for (const { id, text } of linked) {
+  if (!ids.includes(id)) fail(`no entry called '${id}': ${text}`)
+  if (!/^[^[\]]*\[\[[^[\]]+\]\][^[\]]*$/.test(text)) fail(`needs exactly one [[link]]: ${text}`)
 }
 
 // ---- report ----
@@ -63,4 +66,4 @@ if (problems.length) {
   console.error(`FAIL\n${problems.map((p) => `  - ${p}`).join('\n')}`)
   process.exit(1)
 }
-console.log(`OK — five fields on every project, ${photos.length} photos found, Main Page links resolve`)
+console.log(`OK — five fields on every project, ${photos.length} photos found, Main Page and Experience links resolve`)

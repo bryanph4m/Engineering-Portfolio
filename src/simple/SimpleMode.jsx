@@ -24,8 +24,16 @@ import './simple.css'
 const hrefTo = (section, anchor) =>
   `#/${[section === 'main' ? null : section, anchor].filter(Boolean).join('/')}`
 
+// Addresses that have moved, so links saved before then still land.
+const MOVED = {
+  'research/rocket': 'projects/rocket',
+  'about/roles': 'about/experience',
+  'about/focus': 'about',
+}
+
 function parseHash() {
-  const [section, anchor = null] = window.location.hash.replace(/^#\/?/, '').split('/')
+  const path = window.location.hash.replace(/^#\/?/, '')
+  const [section, anchor = null] = (MOVED[path] ?? path).split('/')
   return sections.some((s) => s.id === section) ? { section, anchor } : { section: 'main', anchor: null }
 }
 
@@ -83,14 +91,6 @@ function useRoute() {
     }
   }, [])
   return route
-}
-
-/** "a, b, and c" for prose. */
-function andList(a) {
-  if (a.length === 0) return ''
-  if (a.length === 1) return a[0]
-  if (a.length === 2) return `${a[0]} and ${a[1]}`
-  return `${a.slice(0, -1).join(', ')}, and ${a[a.length - 1]}`
 }
 
 /** Render nodes inline as "x, y, and z" (nodes, not strings). */
@@ -326,14 +326,22 @@ const leadPhoto = (photos) => (photos?.[0]?.layout === 'gallery' ? photos[0].sli
 /** What the Main Page and the page previews need of every project and research
  *  entry, by id: `intro` is its first full paragraph, `opening` where it starts. */
 const ENTRIES = new Map([
-  ...projects.map((p) => {
-    const intro = p.detail[0].body[0]
-    return { ...p, section: 'projects', intro, opening: intro }
-  }),
-  ...research.entries.map((e) => (
-    { ...e, section: 'research', name: e.title, intro: e.extended[0], opening: e.lead }
-  )),
-].map((e) => [e.id, { ...e, photo: e.photos[0]?.slides?.[0] ?? e.photos[0] }]))
+  ...projects.map((p) => ({ ...p, section: 'projects' })),
+  ...research.entries.map((e) => ({ ...e, section: 'research' })),
+].map((e) => {
+  const intro = e.detail?.[0].body[0] ?? e.extended[0]
+  const photo = e.photos[0]?.slides?.[0] ?? e.photos[0]
+  return [e.id, { ...e, name: e.name ?? e.title, intro, opening: e.detail ? intro : e.lead, photo }]
+}))
+
+/** A link to an entry, saying its name unless told otherwise. */
+const entryLink = (id, label = ENTRIES.get(id).name) => link(label, ENTRIES.get(id).section, id)
+
+/** Text whose [[double brackets]] mark the words that link to entry `id`. */
+function linkedText(text, id) {
+  const [before, label, after] = text.split(/\[\[|\]\]/)
+  return <>{before}{entryLink(id, label)}{after}</>
+}
 
 /**
  * The body shared by a research entry and each of its blueprint sheets: meta
@@ -460,6 +468,62 @@ function ResumePreview() {
 }
 
 /**
+ * A project or research entry as an article section: its infobox, then either its
+ * muted summary and Objective / Approach / Result, or, for an entry written as a
+ * lead with `sheets`, that. A row with no value is left out.
+ */
+function entrySection(e) {
+  const name = e.name ?? e.title
+  return {
+    id: e.id,
+    heading: name,
+    infobox: {
+      title: name,
+      photo: leadPhoto(e.photos),
+      rows: [
+        ['Type', e.category],
+        ['My role', e.role],
+        ['Team', e.team],
+        ['Institution', e.program],
+        ['Dates', e.dates],
+        ['Status', e.status],
+        ['Tools', e.tools?.join(', ')],
+        ['Source', repoLink(e.source ?? e.github?.url)],
+      ],
+    },
+    photos: e.photos,
+    render: () => (e.detail ? (
+      <>
+        <p className="wiki__meta">{e.summary}</p>
+        {e.detail.map((sec, i) => (
+          <div key={i}>
+            {sec.heading ? <h3 className="wiki__h3">{sec.heading}</h3> : null}
+            <Thumbs photos={sec.photos} />
+            {sec.body.map((para, j) => <p key={j}>{para}</p>)}
+            <Below photos={sec.photos} />
+          </div>
+        ))}
+      </>
+    ) : (
+      <>
+        <ResearchBody s={e} />
+        {e.sheets?.map((s) => (
+          <div key={s.id}>
+            <h3 className="wiki__h3">{s.title}</h3>
+            <Thumbs photos={s.photos} />
+            <ResearchBody s={s} />
+            <Below photos={s.photos} />
+          </div>
+        ))}
+      </>
+    )),
+  }
+}
+
+/** The resume's jobs, for the About article's table. */
+const EXPERIENCE = resume.sections.find((s) => s.label === 'Experience').entries
+
+/**
  * Article definitions, keyed by section id. Every string here comes straight from
  * the shared portfolio data.
  */
@@ -467,14 +531,6 @@ function buildArticles() {
   return {
     about: {
       title: 'About',
-      lead: (
-        <p>
-          <strong>{profile.name}</strong> is a mechanical engineering student based in{' '}
-          {profile.location}, working across {andList(disciplineLabels)}.
-        </p>
-      ),
-      // Longer-form body prose the simple mode shows after the lead. Desk mode
-      // never reads this; see profile.extended in portfolio.js.
       extended: profile.extended,
       infobox: {
         title: profile.name,
@@ -499,36 +555,25 @@ function buildArticles() {
       },
       subsections: [
         {
-          id: 'roles',
-          heading: 'Roles',
+          id: 'experience',
+          heading: 'Experience',
           render: () => (
-            <ul className="wiki__list">
-              {profile.roles.map((r, i) => (
-                <li key={i}>
-                  {r.lead}
-                  {r.section
-                    ? link(r.emphasis, r.section)
-                    : <strong>{r.emphasis}</strong>}
-                </li>
-              ))}
-            </ul>
-          ),
-        },
-        {
-          id: 'focus',
-          heading: 'Current focus',
-          render: () => (
-            <>
-              <p>
-                Current work spans{' '}
-                <InlineList
-                  items={profile.now.map((n) =>
-                    n.section ? link(n.label, n.section) : n.label,
-                  )}
-                />.
-              </p>
-              <blockquote className="wiki__quote">&ldquo;{profile.motto}&rdquo;</blockquote>
-            </>
+            <table className="wiki__table">
+              <thead>
+                <tr><th>Role</th><th>Organization</th><th>Dates</th><th>Work</th></tr>
+              </thead>
+              <tbody>
+                {EXPERIENCE.map((e) => (
+                  <tr key={e.id}>
+                    <th scope="row">{e.role}</th>
+                    <td>{e.org}</td>
+                    {/* Breaks only after the dash, never inside "June 2026". */}
+                    <td>{e.dates.replace(/ (?=[\d–])/g, '\u00a0')}</td>
+                    <td>{linkedText(e.work, e.id)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           ),
         },
       ],
@@ -539,37 +584,10 @@ function buildArticles() {
       lead: (
         <p>
           Selected hardware and software projects. Jump to{' '}
-          <InlineList items={projects.map((p) => link(p.name, 'projects', p.id))} />.
+          <InlineList items={projects.map((p) => entryLink(p.id))} />.
         </p>
       ),
-      subsections: projects.map((p) => ({
-        id: p.id,
-        heading: p.name,
-        infobox: {
-          title: p.name,
-          photo: leadPhoto(p.photos),
-          rows: [
-            ['Type', p.category],
-            ['Status', p.status],
-            ['Tools', p.tools.join(', ')],
-            ['Source', repoLink(p.source ?? p.github?.url)],
-          ],
-        },
-        photos: p.photos,
-        render: () => (
-          <>
-            <p className="wiki__meta">{p.summary}</p>
-            {p.detail?.map((sec, i) => (
-              <div key={i}>
-                {sec.heading ? <h3 className="wiki__h3">{sec.heading}</h3> : null}
-                <Thumbs photos={sec.photos} />
-                {sec.body.map((para, j) => <p key={j}>{para}</p>)}
-                <Below photos={sec.photos} />
-              </div>
-            ))}
-          </>
-        ),
-      })),
+      subsections: projects.map(entrySection),
     },
 
     research: {
@@ -577,36 +595,10 @@ function buildArticles() {
       lead: (
         <p>
           Research and lab work. Jump to{' '}
-          <InlineList items={research.entries.map((e) => link(e.title, 'research', e.id))} />.
+          <InlineList items={research.entries.map((e) => entryLink(e.id))} />.
         </p>
       ),
-      // One subsection per research entry. An entry and its blueprint sheets
-      // share a shape, so the same body renders both; the sheets nest under the
-      // entry as h3s. The entry's lead image is in its infobox; sheet figures ride
-      // their h3.
-      subsections: research.entries.map((e) => ({
-        id: e.id,
-        heading: e.title,
-        infobox: {
-          title: e.title,
-          photo: leadPhoto(e.photos),
-          rows: [['Institution', e.program], ['Location', e.org]],
-        },
-        photos: e.photos,
-        render: () => (
-          <>
-            <ResearchBody s={e} />
-            {e.sheets?.map((s) => (
-              <div key={s.id}>
-                <h3 className="wiki__h3">{s.title}</h3>
-                <Thumbs photos={s.photos} />
-                <ResearchBody s={s} />
-                <Below photos={s.photos} />
-              </div>
-            ))}
-          </>
-        ),
-      })),
+      subsections: research.entries.map(entrySection),
     },
 
     // The resume PDF, embedded — this article IS the preview. It carries no
@@ -677,32 +669,32 @@ function buildArticles() {
 
 const ARTICLES = buildArticles()
 
+/** The words in a piece of content, for the search index. */
+const NOT_TEXT = ['id', 'section', 'src', 'link', 'source', 'github', 'layout', 'focus', 'specs', 'dwg', 'intro', 'opening', 'photo']
+function textOf(v) {
+  if (typeof v === 'string') return v.replace(/\[\[|\]\]/g, '')
+  if (!v || typeof v !== 'object') return ''
+  return Object.entries(v).filter(([k]) => !NOT_TEXT.includes(k)).map(([, x]) => textOf(x)).join(' ')
+}
+
 // Flat search index over every section and subsection. Built once — it only
 // depends on the static content.
 const SEARCH_INDEX = [
+  ...[...ENTRIES.values()].map((e) => (
+    { section: e.section, anchor: e.id, label: e.name, text: textOf(e) }
+  )),
+  { section: 'about', anchor: 'experience', label: 'Experience', text: textOf(EXPERIENCE) },
   {
-    section: 'about', anchor: 'roles', label: 'About',
-    text: `${profile.name} ${profile.location} ${profile.roles.map((r) => r.lead + r.emphasis).join(' ')} ${profile.motto} ${profile.now.map((n) => n.label).join(' ')} ${profile.extended.join(' ')}`,
+    section: 'about', anchor: null, label: 'About',
+    text: `${profile.name} ${profile.location} ${profile.extended.join(' ')} ${disciplineLabels.join(' ')}`,
   },
-  ...projects.map((p) => ({
-    section: 'projects', anchor: p.id, label: p.name,
-    text: `${p.name} ${p.category} ${p.summary} ${(p.detail ?? []).map((d) => `${d.heading ?? ''} ${d.body.join(' ')} ${(d.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`).join(' ')} ${(p.tools ?? []).join(' ')} ${p.status ?? ''} ${(p.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`,
-  })),
-  ...research.entries.map((e) => ({
-    section: 'research', anchor: e.id, label: e.title,
-    text: [e, ...(e.sheets ?? [])]
-      .map((s) => `${s.title} ${s.sub ?? ''} ${s.lead ?? ''} ${s.credit ?? ''} ${s.program ?? ''} ${s.org ?? ''} ${(s.notes ?? []).join(' ')} ${(s.extended ?? []).join(' ')} ${(s.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`)
-      .join(' '),
-  })),
   // The Resume article is the embedded PDF, so it has no subsections to index.
   // Its one entry still searches the resume's own words (the section labels and
   // entries desk mode paints) so a query like "SolidWorks" or "Skills" lands on
   // the preview — the document that actually answers it.
   {
     section: 'resume', anchor: null, label: 'Resume (PDF)',
-    text: resume.sections
-      .map((sec) => `${sec.label} ${sec.entries.map((e) => `${e.title} ${e.sub}`).join(' ')}`)
-      .join(' '),
+    text: textOf(resume.sections),
   },
   {
     section: 'contact', anchor: 'contact-links', label: 'Contact',
@@ -915,20 +907,15 @@ function PhotoImg({ photo, className }) {
  * boxes under tinted bands. Driven by `mainPage` in portfolio.js.
  */
 function MainPage() {
-  const entryLink = (id, children) => link(children, ENTRIES.get(id).section, id)
   const box = (name, heading, body) => (
     <section className={`wiki__mp-box wiki__mp-box--${name}`}>
       <h2>{heading}</h2>
       {body}
     </section>
   )
-  // [[double brackets]] mark an item's linked words.
   const items = (list) => (
-    <ul className="wiki__list">
-      {list.map(({ id, text }) => {
-        const [before, label, after] = text.split(/\[\[|\]\]/)
-        return <li key={text}>{before}<strong>{entryLink(id, label)}</strong>{after}</li>
-      })}
+    <ul className="wiki__list wiki__mp-items">
+      {list.map(({ id, text }) => <li key={text}>{linkedText(text, id)}</li>)}
     </ul>
   )
   const featured = ENTRIES.get(mainPage.featured)
@@ -950,7 +937,7 @@ function MainPage() {
         <>
           {featured.photo ? entryLink(featured.id, <PhotoImg photo={featured.photo} className="wiki__mp-photo" />) : null}
           <p>
-            <strong>{entryLink(featured.id, featured.name)}</strong>
+            <strong>{entryLink(featured.id)}</strong>
             <br />
             {featured.intro} ({entryLink(featured.id, 'Full article...')})
           </p>
@@ -1068,7 +1055,7 @@ function Article({ article, section, anchor }) {
         </details>
       ) : null}
       {article.infobox ? <Infobox {...article.infobox} /> : null}
-      <div className="wiki__lead">{article.lead}</div>
+      {article.lead ? <div className="wiki__lead">{article.lead}</div> : null}
       {/* Optional longer-form body prose (simple mode only). Renders after the
           lead like a Wikipedia intro; absent or empty just leaves the lead. */}
       {article.extended?.length ? (

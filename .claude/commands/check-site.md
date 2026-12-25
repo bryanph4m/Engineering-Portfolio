@@ -19,9 +19,9 @@ Run these checks and report each as a ✅/❌ checklist item with specifics:
 - External URLs: verify they're well-formed; fetch each (WebFetch) and report ones
   that error or 404. Skip LinkedIn fetching per the Content Rules — check its URL
   shape only.
-- Simple-mode cross-links: every `section` value on `profile.roles` / `profile.now`
-  must match an id in the `sections` export; every `research.entries[].id` and project
-  `id` must be unique (they're DOM anchors).
+- Simple-mode cross-links: `npm run check:projects` covers the ids used by the Main
+  Page and the Experience table; every `research.entries[].id` and project `id` must be
+  unique (they're DOM anchors).
 
 ## 2. Resume ↔ site consistency
 

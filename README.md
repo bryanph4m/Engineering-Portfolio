@@ -221,8 +221,9 @@ encyclopedia articles. How it is put together:
   know..., and Selected work, which is every other entry that has a photo. To feature a
   different project, change `mainPage.featured` to its id.
 - **Addresses.** Every article and section has a real URL: `#/projects`, then
-  `#/projects/navless`, where the last part is the entry's `id`. Changing an `id` breaks
-  links people have saved to it. `useRoute` in `SimpleMode.jsx` follows the address bar
+  `#/projects/navless`, where the last part is the entry's `id`. When an entry moves or
+  its `id` changes, add its old address to `MOVED` in `SimpleMode.jsx` so saved links
+  still land. `useRoute` in `SimpleMode.jsx` follows the address bar
   and remembers how far down each visited page was scrolled, so Back, Forward and refresh
   return to the same spot. The tab title follows the article.
 - **Page previews.** Hovering or tabbing to a link to a project or research entry shows
@@ -282,13 +283,16 @@ Notes:
 - Content is stored as plain data (strings/arrays), presentation-agnostic.
   The desk's ALL-CAPS drafting look is applied by the painters on the way
   out — store text in natural case.
-- Small data flags drive desk decorations: `roles[].circled` draws the
-  pencil ellipse on the About card, `projects[].highlight` names the
-  substring of `summary` the drawing sheet circles in red, and `section` on
-  a role or `now` entry is where the simple mode cross-links it.
+- `projects[].highlight` is a desk flag: the substring of `summary` its drawing
+  sheet circles in red.
+- **The About page** is `profile.extended` plus an Experience table built from the
+  Experience entries of `resume.sections`. Each job's `work` line links to the project
+  or research entry named by its `id`, on the words in `[[double brackets]]`.
+- **Projects show in the order of the `projects` array**, rocket first.
 - Projects and Research sheets paginate automatically (`src/lib/pageFlow.js`)
   — longer entries flow onto extra flip-pages without touching desk code.
-- **Every project has the same five fields.** Three prose sections in `detail`,
+- **Every project has the same five fields** (the rocket is the exception: its text
+  stays in its author's own shape, a lead with `sheets`, and the check skips it). Three prose sections in `detail`,
   in this order and with these headings — **Objective** (what it set out to do
   and why), **Approach** (how it was built), **Result** (what it actually
   reached) — plus two small secondary fields, `tools` (a short list) and
@@ -296,11 +300,14 @@ Notes:
   knowable). The three sections render as headed prose. The two fields are rows in
   the project's infobox, with `category` as Type and `github.url` as Source. When the
   code is in someone else's repo, put its URL in the manual `source` field instead.
+  `role`, `team` and `dates` are optional infobox rows, on research entries too.
+  `summary`, the muted line under the heading, states a result or a number.
   `specs` is not rendered. Each `detail` section
   also takes its own `photos: []` in the usual shape, so an Approach or Result
   image travels with that section through pagination.
   `npm run check:projects` fails if a project is missing one of the five, if a
-  listed photo isn't there, or if the Main Page points at an entry that isn't.
+  listed photo isn't there, or if the Main Page or an Experience row points at an
+  entry that isn't.
 - The one intentional exception: the `<title>`, `<meta description>` and link-preview
   (`og:`) tags in `index.html` are static HTML (they can't import JS) — update them by
   hand if the name, tagline, site address or preview photo changes. The Main Page's tab

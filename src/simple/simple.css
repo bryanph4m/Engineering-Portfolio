@@ -363,7 +363,7 @@ html:has(.wiki) {
   color: var(--wiki-text);
 }
 /* Text stops at a readable measure; heading rules and wide blocks don't. */
-.wiki__article :is(p, ul, blockquote) {
+.wiki__article :is(p, ul) {
   max-width: var(--wiki-measure);
 }
 /* Heading sizes are in em so the Appearance panel's text size scales them:
@@ -434,12 +434,21 @@ html:has(.wiki) {
 .wiki__list li {
   margin: 3px 0;
 }
-.wiki__quote {
-  margin: 14px 0;
-  padding: 4px 0 4px 16px;
-  border-left: 3px solid var(--wiki-border);
-  color: var(--wiki-muted);
-  font-style: italic;
+/* Wikipedia's wikitable. It sits beside a float while its columns fit. */
+.wiki__table {
+  border-collapse: collapse;
+  background: var(--wiki-panel);
+  font-size: 0.875em;
+  line-height: 1.45;
+}
+.wiki__table :is(th, td) {
+  padding: 6px 8px;
+  border: 1px solid var(--wiki-border);
+  text-align: left;
+  vertical-align: top;
+}
+.wiki__table thead th {
+  background: var(--wiki-hover);
 }
 .wiki__contacts {
   list-style: none;
@@ -632,6 +641,34 @@ html:has(.wiki) {
   .wiki__infobox--portrait .wiki__slide {
     max-width: 240px;
     margin: 0 auto;
+  }
+}
+/* Too narrow for four columns beside the infobox: each row becomes a block, with
+   its role on top. */
+@container (max-width: 819px) {
+  .wiki__table,
+  .wiki__table :is(tbody, tr, th, td) {
+    display: block;
+  }
+  .wiki__table {
+    display: flow-root; /* stay clear of the infobox's float */
+    border: 1px solid var(--wiki-border);
+  }
+  .wiki__table thead {
+    display: none;
+  }
+  .wiki__table tr {
+    padding: 8px 10px;
+  }
+  .wiki__table tr + tr {
+    border-top: 1px solid var(--wiki-border);
+  }
+  .wiki__table :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+  .wiki__table td:nth-child(3) {
+    color: var(--wiki-muted);
   }
 }
 /* Slideshow: only the current slide is laid out, so the frame is exactly as tall
@@ -889,6 +926,9 @@ html:has(.wiki__lightbox) {
 }
 .wiki__mp-box .wiki__list li {
   margin: 0 0 6px;
+}
+.wiki__mp-items a {
+  font-weight: 700;
 }
 .wiki__mp-box--featured > a {
   display: flex;
