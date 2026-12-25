@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-  profile, projects, research, resume, contact, sections, disciplineLabels,
+  mainPage, profile, projects, research, resume, contact, sections, disciplineLabels,
 } from '../content/portfolio'
 import { IS_MOBILE } from '../lib/quality'
 import ContactBooking from './ContactBooking'
@@ -253,6 +253,12 @@ function Below({ photos }) {
 /** An entry's infobox image: its first photo, or the first of a gallery, which
  *  then also shows in full below the text. */
 const leadPhoto = (photos) => (photos?.[0]?.layout === 'gallery' ? photos[0].slides[0] : photos?.[0])
+
+/** What the Main Page needs of every project and research entry, by id. */
+const ENTRIES = new Map([
+  ...projects.map((p) => ({ ...p, section: 'projects', intro: p.detail[0].body[0] })),
+  ...research.entries.map((e) => ({ ...e, section: 'research', name: e.title, intro: e.extended[0] })),
+].map((e) => [e.id, { ...e, photo: e.photos[0]?.slides?.[0] ?? e.photos[0] }]))
 
 /**
  * The body shared by a research entry and each of its blueprint sheets: meta
@@ -842,6 +848,77 @@ function Toc({ items }) {
   )
 }
 
+function PhotoImg({ photo, className }) {
+  return (
+    <span className={`${className}${photo.plate ? ' wiki__plate' : ''}`} style={sizeOf(photo).style}>
+      <img src={photo.src} alt={photo.alt} style={{ objectPosition: photo.focus }} />
+    </span>
+  )
+}
+
+/**
+ * The landing page, laid out like Wikipedia's: a welcome strip, then bordered
+ * boxes under tinted bands. Driven by `mainPage` in portfolio.js.
+ */
+function MainPage({ go }) {
+  const link = (id, children, cls = '') => (
+    <a className={`wiki-link ${cls}`} onClick={() => go(ENTRIES.get(id).section, id)}>{children}</a>
+  )
+  const box = (name, heading, body) => (
+    <section className={`wiki__mp-box wiki__mp-box--${name}`}>
+      <h2>{heading}</h2>
+      {body}
+    </section>
+  )
+  // [[double brackets]] mark an item's linked words.
+  const items = (list) => (
+    <ul className="wiki__list">
+      {list.map(({ id, text }) => {
+        const [before, label, after] = text.split(/\[\[|\]\]/)
+        return <li key={text}>{before}<strong>{link(id, label)}</strong>{after}</li>
+      })}
+    </ul>
+  )
+  const featured = ENTRIES.get(mainPage.featured)
+  const selected = [...ENTRIES.values()].filter((e) => e.photo && e !== featured)
+  return (
+    <article className="wiki__article wiki__mp">
+      <header className="wiki__mp-welcome">
+        <div>
+          <h1>{profile.name}</h1>
+          <p>{mainPage.tagline}</p>
+        </div>
+        <ul>
+          {sections.filter((s) => ['projects', 'research', 'resume'].includes(s.id)).map((s) => (
+            <li key={s.id}><a className="wiki-link" onClick={() => go(s.id)}>{s.title}</a></li>
+          ))}
+        </ul>
+      </header>
+      {box('featured', 'Featured project', (
+        <>
+          {featured.photo ? link(featured.id, <PhotoImg photo={featured.photo} className="wiki__mp-photo" />, 'wiki__mp-photo-link') : null}
+          <p>
+            <strong>{link(featured.id, featured.name)}</strong>
+            <br />
+            {featured.intro} ({link(featured.id, 'Full article...')})
+          </p>
+        </>
+      ))}
+      {box('news', 'In the news', items(mainPage.news))}
+      {box('dyk', 'Did you know...', items(mainPage.didYouKnow))}
+      {box('work', 'Selected work', (
+        <div className="wiki__mp-gallery">
+          {selected.map((e) => (
+            <div key={e.id} style={sizeOf(e.photo).style}>
+              {link(e.id, <><PhotoImg photo={e.photo} className="wiki__mp-thumb" />{e.name}</>)}
+            </div>
+          ))}
+        </div>
+      ))}
+    </article>
+  )
+}
+
 function Article({ article }) {
   return (
     <article className="wiki__article">
@@ -877,7 +954,7 @@ function Article({ article }) {
 }
 
 export default function SimpleMode() {
-  const [active, setActive] = useState('about')
+  const [active, setActive] = useState('main')
   const [pending, setPending] = useState(null)
   const [query, setQuery] = useState('')
   const [resultsOpen, setResultsOpen] = useState(false)
@@ -914,7 +991,7 @@ export default function SimpleMode() {
   }, [active, pending])
 
   const articles = useMemo(() => buildArticles(go), [])
-  const article = articles[active]
+  const article = articles[active] // none for 'main', which is MainPage
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -949,7 +1026,7 @@ export default function SimpleMode() {
           <MenuIcon />
         </button>
 
-        <button className="wiki__brand" type="button" onClick={() => go('about')}>
+        <button className="wiki__brand" type="button" onClick={() => go('main')}>
           <span className="wiki__brand-name">{profile.name}</span>
           <span className="wiki__brand-tag">engineering portfolio</span>
         </button>
@@ -1053,7 +1130,7 @@ export default function SimpleMode() {
             ))}
           </ul>
         </nav>
-        {article.subsections.length > 1 ? (
+        {article?.subsections.length > 1 ? (
           <nav aria-label="Contents">
             <p className="wiki__nav-head">Contents</p>
             <Toc items={article.subsections} />
@@ -1062,7 +1139,7 @@ export default function SimpleMode() {
       </div>
 
       <main className="wiki__main">
-        <Article article={article} />
+        {article ? <Article article={article} /> : <MainPage go={go} />}
       </main>
 
       {appearanceOpen && <AppearancePanel appearance={appearance} set={setAppearance} />}

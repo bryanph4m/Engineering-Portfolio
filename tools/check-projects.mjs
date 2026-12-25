@@ -2,7 +2,8 @@
  * The standing check for the project entries: the five-field shape in
  * src/content/portfolio.js.
  *
- * It also checks that every photo the content lists is really there.
+ * It also checks that every photo the content lists is really there, and that the
+ * Main Page points at entries that exist.
  *
  * Every project carries three prose sections (Objective / Approach / Result)
  * plus two secondary fields (`tools`, `status`). That convention is only worth
@@ -14,7 +15,7 @@
  * Run it with `npm run check:projects`. It builds through Vite for SSR first,
  * because the content modules are Vite modules.
  */
-import { profile, projects, research } from '../src/content/portfolio.js'
+import { mainPage, profile, projects, research } from '../src/content/portfolio.js'
 
 const SECTIONS = ['Objective', 'Approach', 'Result']
 
@@ -47,6 +48,14 @@ for (const { src } of photos) {
   if (!__PHOTO_SIZES__[src]) fail(`${src}: not a PNG or JPEG in public/assets/photos`)
 }
 
+// ---- 3. the Main Page's ids, and one [[link]] per news item and hook ----
+const ids = [...projects, ...research.entries].map((e) => e.id)
+if (!ids.includes(mainPage.featured)) fail(`mainPage.featured: no entry called '${mainPage.featured}'`)
+for (const { id, text } of [...mainPage.news, ...mainPage.didYouKnow]) {
+  if (!ids.includes(id)) fail(`mainPage: no entry called '${id}'`)
+  if (!/^[^[\]]*\[\[[^[\]]+\]\][^[\]]*$/.test(text)) fail(`mainPage: needs exactly one [[link]]: ${text}`)
+}
+
 // ---- report ----
 const summary = projects.map((p) => `  ${p.id.padEnd(24)} ${p.status}`).join('\n')
 console.log(`${projects.length} projects\n${summary}\n`)
@@ -54,4 +63,4 @@ if (problems.length) {
   console.error(`FAIL\n${problems.map((p) => `  - ${p}`).join('\n')}`)
   process.exit(1)
 }
-console.log(`OK — five fields on every project, ${photos.length} photos found`)
+console.log(`OK — five fields on every project, ${photos.length} photos found, Main Page links resolve`)

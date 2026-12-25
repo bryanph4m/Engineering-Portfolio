@@ -216,6 +216,10 @@ encyclopedia articles. How it is put together:
   then rows built from existing fields. Only the image's `title` shows as its caption
   there; the full caption is in the expanded view. A project with no photo gets a box
   with no image.
+- **The Main Page** is the landing page and where the wordmark leads. It is built from
+  the `mainPage` export: a welcome strip, a Featured project, In the news, Did you
+  know..., and Selected work, which is every other entry that has a photo. To feature a
+  different project, change `mainPage.featured` to its id.
 - **Figures.** An entry's `layout` picks how it is drawn: `thumb` (the default) floats
   beside the text, `wide` and `gallery` go under it. `plate: true` puts a drawing on a
   light background in both themes. Every image opens an expanded view that never goes
@@ -261,6 +265,7 @@ What each export feeds:
 | `resume`      | the folded resume sheet + PDF link               | the embedded PDF preview      |
 | `contact`     | the envelope's addressee links                   | Contact article (lead: `intro`)|
 | `gallery`     | the framed photo album (PhotoFrame.jsx)          | —                             |
+| `mainPage`    | —                                                | the Main Page                 |
 | `sections`    | —                                                | sidebar nav order             |
 
 Notes:
@@ -285,7 +290,7 @@ Notes:
   also takes its own `photos: []` in the usual shape, so an Approach or Result
   image travels with that section through pagination.
   `npm run check:projects` fails if a project is missing one of the five, if a
-  page ends on an orphaned section header, or if a block outgrows the sheet.
+  listed photo isn't there, or if the Main Page points at an entry that isn't.
 - The one intentional exception: the `<title>`/`<meta description>` in
   `index.html` are static HTML (they can't import JS) — update them by hand
   if the name or tagline changes.

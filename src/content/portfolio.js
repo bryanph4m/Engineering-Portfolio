@@ -46,6 +46,8 @@
  *     link:    'https://github.com/…',      // both modes: where the photo clicks through to
  *     plate:   true,                       // simple mode: see "Plates" below
  *     layout:  'wide',                     // simple mode: see "Layouts" below
+ *     focus:   'center 86%',               // simple mode: optional, the part to keep
+ *                                          // when the Main Page crops it (default: centre)
  *   }
  *
  *   - Simple / Wikipedia mode puts the FIRST entry of `projects[].photos`,
@@ -740,6 +742,7 @@ export const research = {
           slides: [
             {
               src: '/assets/photos/rocket-airframe.jpg',
+              focus: 'center 86%', // the rocket itself, below the screens
               title: 'The airframe',
               caption: 'The assembled airframe laid out beside its avionics, with the Raspberry Pi, radio boards, and servo being bench tested against live telemetry and the SolidWorks model.',
               date: '2026',
@@ -1043,10 +1046,53 @@ export const contact = {
   ],
 }
 
+/**
+ * The Main Page, simple mode's landing page. It refers to projects and research
+ * entries by `id` and takes their names, photos and text from them, so nothing
+ * here repeats an entry.
+ *
+ *   tagline     the one line under the name in the welcome strip
+ *   featured    the id in the Featured project box. Swap it to feature another:
+ *               the box shows that entry's lead image and first paragraph.
+ *   news        "In the news": short items, newest first. Leave out anything that
+ *               goes stale, such as an upcoming launch.
+ *   didYouKnow  hooks that finish the sentence "Did you know...".
+ *
+ * In `news` and `didYouKnow`, [[double brackets]] mark the words that link to the
+ * entry named by `id`. Selected work isn't listed here: it is every other entry
+ * that has a photo. `npm run check:projects` fails on an id that doesn't exist.
+ */
+export const mainPage = {
+  // REVIEW: both halves are from profile.roles and profile.extended.
+  tagline: 'Mechanical engineering student at UCLA, looking for internship opportunities.',
+  featured: 'rocket',
+  news: [
+    // REVIEW: from the Navless Result and Objective.
+    { id: 'navless', text: '[[Navless]], a drone built to fly indoors with no GPS, places 5th overall at Stanford DroneHacks.' },
+    // REVIEW: from the resume's Warlaumont Lab entry and the remote's notes.
+    { id: 'warlaumont-camera-remote', text: "Bryan joins UCLA's Warlaumont Lab and builds a [[wireless remote]] that keeps its cameras recording in sync." },
+    // REVIEW: from the resume's Bruin Formula Racing entry and the stands' status.
+    { id: 'mk12-car-stands', text: 'Bryan joins Bruin Formula Racing as a Chassis Subteam Engineer. The [[MK12 car stands]] reach Rev B.' },
+    // REVIEW: from the Mission Launch Rocketry Result.
+    { id: 'mission-launch-rocketry', text: '[[Mission Launch Rocketry]] takes a two-stage rocket through the full design-build-launch cycle, from concept to flight.' },
+  ],
+  didYouKnow: [
+    // REVIEW: your own example from the visual-pass brief, checked against the stands' Result.
+    { id: 'mk12-car-stands', text: '... that the [[366.4 MPa peak]] in the MK12 car stand model was a single node on a sharp edge, and the real joint stress was 23 MPa?' },
+    // REVIEW: from the Navless Result.
+    { id: 'navless', text: '... that with the landing pad moved 1.14 m, a [[camera-based pad detector]] cut landing error from 113.5 cm to 2.4 cm in simulation?' },
+    // REVIEW: from the rocket's CFD Validation notes.
+    { id: 'rocket', text: '... that the [[tilt/roll-control rocket]] went through 162 CFD simulations before it was fabricated?' },
+    // REVIEW: from the camera remote's body text.
+    { id: 'warlaumont-camera-remote', text: '... that a [[camera remote]] built for a UCLA lab should last about 300 days on a 500 mAh battery?' },
+  ],
+}
+
 // Nav order shared by the simple mode's sidebar. The desk registry keeps its
 // own titles (they could differ from these) since those are 3D-scene
 // presentation, not content.
 export const sections = [
+  { id: 'main', title: 'Main Page' },
   { id: 'about', title: 'About' },
   { id: 'projects', title: 'Projects' },
   { id: 'research', title: 'Research' },
