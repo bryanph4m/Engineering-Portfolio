@@ -174,8 +174,9 @@ export const projects = [
     // REVIEW: text corrected 2026-12-24, at the author's request, to the résumé and to
     // the team's repos: the flight firmware on the `ESP` branch of
     // github.com/Thrust-Stack/Avionics-Bay (to 2026-08-24; its `main` README is from
-    // July and out of date) and github.com/Thrust-Stack/ABGSWebsite. The schedule and
-    // the four servo-driven canards are from the author's slideshow. It keeps a
+    // July and out of date) and github.com/Thrust-Stack/ABGSWebsite. The schedule is
+    // from the author's slideshow. Four canards is the team site's count, confirmed by
+    // the author 2026-12-24 (the firmware only names pins for two). It keeps a
     // research entry's shape (lead, extended, sheets), so check:projects exempts it.
     id: 'rocket',
     title: 'Tilt/Roll-Control Rocket',
@@ -195,11 +196,11 @@ export const projects = [
     credit: 'Built at Mission College as a Design & Manufacturing Engineering intern on a four-student team.',
     // The body text after the lead: one string per paragraph. The Main Page's Featured
     // project box shows the first two sentences.
-    // TODO: update the last paragraph after the January 2, 2027 launch.
+    // TODO: update the last paragraph after the first launch. No next date, at the author's request.
     extended: [
       'This is a high-power model rocket that actively controls its own roll, built to fly on an AeroTech H219 motor. Most rockets pick up roll from tiny fin misalignments, and left alone that roll builds through boost. Four servo-driven canards near the nose push back against it: the avionics bay measures how fast the airframe is rolling and turns the canards to hold it near zero through boost and coast.',
       "An ESP32 is the flight computer. It reads an MPU6500 IMU for roll rate and acceleration, a BMP585 altimeter and a GPS, drives the canard servos, and logs the flight to a microSD card. A separate Heltec V4 board sends telemetry to the ground over a 915 MHz LoRa radio, so a busy radio can't hold up the control loop. The servos have their own battery and step-down converter, which keeps their current spikes off the electronics supply.",
-      "Roll control is implemented and tested on the bench. Tilt is estimated from the accelerometer and used as a safety check, but the canards don't correct it yet. The rocket has not flown. It was flight ready on July 31, the launches planned for August 1 and 15 were canceled, and the next is planned for January 2, 2027.",
+      "Roll control is implemented and tested on the bench. Tilt is estimated from the accelerometer and used as a safety check, but the canards don't correct it yet. The rocket has not flown. It was flight ready on July 31, but the launches planned for August 1 and 15 were canceled.",
     ],
     // Simple-mode-only figures for this entry's intro (rendered after the
     // lead, like `extended`). Per-page desk polaroids live on `sheets[].photos`
@@ -615,6 +616,8 @@ export const projects = [
     // DESIGNED: BP / DRAWN: BP in its title block. The set's general notes say
     // it is "for EGR 25 lab only" and "not for construction" (Mission College,
     // Nov 2025), so it is coursework, not a professional deliverable.
+    // The December 2026 résumé leaves it out only for space: the author wants it kept
+    // here (2026-12-24), so don't report it as unsupported.
     id: 'rwf-daf-tank',
     name: 'RWF DAF Saturation Tank',
     // REVIEW: says it was coursework, as the drawing set itself does.
