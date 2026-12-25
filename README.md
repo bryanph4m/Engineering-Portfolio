@@ -217,9 +217,10 @@ encyclopedia articles. How it is put together:
   there; the full caption is in the expanded view. A project with no photo gets a box
   with no image.
 - **The Main Page** is the landing page and where the wordmark leads. It is built from
-  the `mainPage` export: a welcome strip, a Featured project, In the news, Did you
-  know..., and Selected work, which is every other entry that has a photo. To feature a
-  different project, change `mainPage.featured` to its id.
+  the `mainPage` export: a welcome strip, a Featured project, Work by field (one row per
+  kind of role, with the entries that fit it), Selected work, which is every other entry
+  that has a photo, In the news and Did you know. To feature a different project, change
+  `mainPage.featured` to its id; the box takes that entry's first two sentences.
 - **Addresses.** Every article and section has a real URL: `#/projects`, then
   `#/projects/navless`, where the last part is the entry's `id`. When an entry moves or
   its `id` changes, add its old address to `MOVED` in `SimpleMode.jsx` so saved links

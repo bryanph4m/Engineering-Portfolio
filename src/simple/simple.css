@@ -872,11 +872,13 @@ html:has(.wiki__lightbox) {
 .wiki__mp {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: 'welcome welcome' 'featured news' 'featured dyk' 'work work';
   gap: 14px;
 }
+.wiki__mp-welcome,
+.wiki__mp-box--work {
+  grid-column: 1 / -1;
+}
 .wiki__mp-welcome {
-  grid-area: welcome;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -885,6 +887,9 @@ html:has(.wiki__lightbox) {
   padding: 10px 14px;
   border: 1px solid var(--wiki-border);
   background: var(--wiki-panel);
+}
+.wiki__mp-welcome > div {
+  flex: 1 1 320px;
 }
 .wiki__mp-welcome h1 {
   font-family: var(--wiki-serif);
@@ -906,10 +911,6 @@ html:has(.wiki__lightbox) {
   border: 1px solid var(--wiki-border);
   font-size: 0.9375em;
 }
-.wiki__mp-box--featured { grid-area: featured; }
-.wiki__mp-box--news { grid-area: news; }
-.wiki__mp-box--dyk { grid-area: dyk; }
-.wiki__mp-box--work { grid-area: work; }
 .wiki__mp-box h2 {
   padding: 5px 12px;
   background: var(--wiki-band);
@@ -929,6 +930,29 @@ html:has(.wiki__lightbox) {
 }
 .wiki__mp-items a {
   font-weight: 700;
+}
+/* Rows with rules between, like an infobox: the field, then its entries. */
+.wiki__mp-box dl {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.wiki__mp-box dl > div {
+  display: grid;
+  flex: 1 0 auto;
+  align-content: center;
+  grid-template-columns: 8.75em minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 8px 12px;
+}
+.wiki__mp-box dl > div + div {
+  border-top: 1px solid var(--wiki-border-light);
+}
+.wiki__mp-box dt {
+  font-weight: 700;
+}
+.wiki__mp-box dd {
+  grid-column: 2;
 }
 .wiki__mp-box--featured > a {
   display: flex;
@@ -983,7 +1007,6 @@ html:has(.wiki__lightbox) {
 @container (max-width: 639px) {
   .wiki__mp {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'welcome' 'featured' 'news' 'dyk' 'work';
   }
 }
 

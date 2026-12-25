@@ -109,6 +109,8 @@
 export const profile = {
   name: 'Bryan Pham',
   location: 'Los Angeles, CA',
+  // REVIEW: the Seeking row of the About infobox, from the recruiter-pass brief.
+  seeking: 'Internships and co-ops in mechanical, manufacturing, quality and test, flight test and hardware engineering',
   // the Fields row of the About infobox
   disciplines: ['mechanical engineering', 'rocketry', 'ai', 'embedded systems'],
   // The About article's text, one string per paragraph.
@@ -1080,19 +1082,57 @@ export const contact = {
  *
  *   tagline     the one line under the name in the welcome strip
  *   featured    the id in the Featured project box. Swap it to feature another:
- *               the box shows that entry's lead image and first paragraph.
+ *               the box shows that entry's lead image and first two sentences.
+ *   fields      "Work by field": one row per kind of role, each with one or two
+ *               entries and one short fact about each.
  *   news        "In the news": short items, newest first. Leave out anything that
  *               goes stale, such as an upcoming launch.
  *   didYouKnow  hooks that finish the sentence "Did you know...".
  *
- * In `news` and `didYouKnow`, [[double brackets]] mark the words that link to the
+ * In `fields`, `news` and `didYouKnow`, [[double brackets]] mark the words that link to the
  * entry named by `id`. Selected work isn't listed here: it is every other entry
  * that has a photo. `npm run check:projects` fails on an id that doesn't exist.
  */
 export const mainPage = {
-  // REVIEW: the degree is the résumé's.
-  tagline: 'Mechanical engineering student at UCLA, looking for internship opportunities.',
+  // REVIEW: the wording given in the recruiter-pass brief.
+  tagline: 'Mechanical engineering student at UCLA, graduating June 2028. Seeking internships in mechanical design, manufacturing, test and hardware.',
   featured: 'rocket',
+  // REVIEW: the rows and facts given in the recruiter-pass brief, checked against each entry.
+  fields: [
+    {
+      field: 'Mechanical design',
+      items: [
+        { id: 'mk12-car-stands', text: '[[MK12 stands]]: hand calculations within 7% of Ansys' },
+        { id: 'rocket', text: '[[Rocket airframe]]: 22-part SolidWorks assembly' },
+      ],
+    },
+    {
+      field: 'Manufacturing',
+      items: [
+        { id: 'warlaumont-camera-remote', text: '[[Camera remote]]: two-part PETG enclosure' },
+        { id: 'rocket', text: '[[Rocket]]: fin alignment jig' },
+      ],
+    },
+    {
+      field: 'Quality and test',
+      items: [
+        { id: 'navless', text: '[[Navless]]: simulation harness that scores every lap' },
+        { id: 'rocket', text: '[[Rocket]]: roll control tested on the bench' },
+      ],
+    },
+    {
+      field: 'Flight test',
+      items: [
+        { id: 'navless', text: '[[Navless]]: flight-day checks, and logs that traced the first wall strike to a heading error of about 12°' },
+      ],
+    },
+    {
+      field: 'Hardware',
+      items: [
+        { id: 'warlaumont-camera-remote', text: '[[Camera remote]]: custom KiCad PCB' },
+      ],
+    },
+  ],
   news: [
     // REVIEW: from the Navless Result and Objective.
     { id: 'navless', text: '[[Navless]], a drone built to fly indoors with no GPS, places 5th overall at Stanford DroneHacks.' },

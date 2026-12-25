@@ -323,6 +323,9 @@ function Below({ photos }) {
  *  then also shows in full below the text. */
 const leadPhoto = (photos) => (photos?.[0]?.layout === 'gallery' ? photos[0].slides[0] : photos?.[0])
 
+/** The first `n` sentences of a paragraph, word for word. */
+const sentences = (text, n) => text.split(/(?<=[.!?]) (?=[A-Z])/).slice(0, n).join(' ')
+
 /** What the Main Page and the page previews need of every project and research
  *  entry, by id: `intro` is its first full paragraph, `opening` where it starts. */
 const ENTRIES = new Map([
@@ -543,6 +546,7 @@ function buildArticles() {
               <div className="wiki__infobox-sub">{e.sub}</div>
             </div>
           ))],
+          ['Seeking', profile.seeking],
           ['Location', profile.location],
           ['Fields', <span className="wiki__infobox-fields">{disciplineLabels.join(', ')}</span>],
           ['Links', contact.links.map((l, i) => (
@@ -686,7 +690,7 @@ const SEARCH_INDEX = [
   { section: 'about', anchor: 'experience', label: 'Experience', text: textOf(EXPERIENCE) },
   {
     section: 'about', anchor: null, label: 'About',
-    text: `${profile.name} ${profile.location} ${profile.extended.join(' ')} ${disciplineLabels.join(' ')}`,
+    text: `${profile.name} ${profile.location} ${profile.seeking} ${profile.extended.join(' ')} ${disciplineLabels.join(' ')}`,
   },
   // The Resume article is the embedded PDF, so it has no subsections to index.
   // Its one entry still searches the resume's own words (the section labels and
@@ -939,12 +943,20 @@ function MainPage() {
           <p>
             <strong>{entryLink(featured.id)}</strong>
             <br />
-            {featured.intro} ({entryLink(featured.id, 'Full article...')})
+            {sentences(featured.intro, 2)} ({entryLink(featured.id, 'Full article...')})
           </p>
         </>
       ))}
-      {box('news', 'In the news', items(mainPage.news))}
-      {box('dyk', 'Did you know...', items(mainPage.didYouKnow))}
+      {box('fields', 'Work by field', (
+        <dl>
+          {mainPage.fields.map(({ field, items: list }) => (
+            <div key={field}>
+              <dt>{field}</dt>
+              {list.map(({ id, text }) => <dd key={text}>{linkedText(text, id)}</dd>)}
+            </div>
+          ))}
+        </dl>
+      ))}
       {box('work', 'Selected work', (
         <div className="wiki__mp-gallery">
           {selected.map((e) => (
@@ -954,6 +966,8 @@ function MainPage() {
           ))}
         </div>
       ))}
+      {box('news', 'In the news', items(mainPage.news))}
+      {box('dyk', 'Did you know...', items(mainPage.didYouKnow))}
     </article>
   )
 }
@@ -1038,7 +1052,7 @@ function PagePreview() {
       {entry.photo ? <PhotoImg photo={entry.photo} className="wiki__preview-photo" /> : null}
       <p>
         <strong>{entry.name}</strong>
-        <span>{entry.opening.split(/(?<=[.!?]) (?=[A-Z])/)[0]}</span>
+        <span>{sentences(entry.opening, 1)}</span>
       </p>
     </div>
   )

@@ -53,7 +53,7 @@ for (const { src } of photos) {
 const ids = [...projects, ...research.entries].map((e) => e.id)
 if (!ids.includes(mainPage.featured)) fail(`mainPage.featured: no entry called '${mainPage.featured}'`)
 const jobs = resume.sections.find((s) => s.label === 'Experience').entries
-const linked = [...mainPage.news, ...mainPage.didYouKnow, ...jobs.map((j) => ({ id: j.id, text: j.work }))]
+const linked = [...mainPage.fields.flatMap((f) => f.items), ...mainPage.news, ...mainPage.didYouKnow, ...jobs.map((j) => ({ id: j.id, text: j.work }))]
 for (const { id, text } of linked) {
   if (!ids.includes(id)) fail(`no entry called '${id}': ${text}`)
   if (!/^[^[\]]*\[\[[^[\]]+\]\][^[\]]*$/.test(text)) fail(`needs exactly one [[link]]: ${text}`)
