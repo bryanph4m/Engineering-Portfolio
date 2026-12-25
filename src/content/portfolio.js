@@ -707,9 +707,9 @@ export const projects = [
     // REVIEW: the layout, simulation text and pictures (2026-12-24) are from the author's
     // project files, Sessions/VTOL-Code/VTOL_Codex_Transfer: V04 is the CATIA export,
     // MANTA 07 and V08.1B are later scripted CAD (not CATIA), and the numbers are from
-    // the V07.4, V08.1, V08.2, V08.3 and V08.5 READMEs. The model pictures are drawn from
-    // those files with the project's own viewers. The Fluent plots are the project's,
-    // with their title lines cropped off.
+    // the V07.4, V08.1, V08.2, V08.3 and V08.5 READMEs. The pictures are the
+    // author's own CATIA screenshots (2026-12-14), cropped to leave out the account name.
+    // Screenshots only here, at the author's request: no scripted or generated renders.
     id: 'manta',
     name: 'MANTA (VTOL UAV)',
     category: 'Aircraft design · Computer vision',
@@ -733,34 +733,23 @@ export const projects = [
         ],
         photos: [
           {
-            src: '/assets/photos/manta-tilt.png',
-            plate: true,
-            title: 'Front rotors tilting',
-            caption: 'The front pair tilted 45° forward, halfway between hover and cruise. The rear pair stays vertical.',
-            date: 'Dec 2026',
-            credit: '',
-            alt: 'The same aircraft model with its two front rotors tilted forward and its rear rotors level.',
-          },
-          {
             layout: 'gallery',
             slides: [
               {
-                src: '/assets/photos/manta-catia.png',
-                plate: true,
-                title: 'CATIA airframe (V04)',
-                caption: 'The airframe I modeled in CATIA, before the outline was widened. Drawn from the CATIA export.',
+                src: '/assets/photos/manta-catia-join.jpg',
+                title: 'Joining the surfaces in CATIA',
+                caption: 'Screenshot from CATIA: the upper and lower surfaces and two fill surfaces being joined into one skin. The tree on the left lists the profiles they were built from.',
                 date: 'Dec 2026',
                 credit: '',
-                alt: 'Dark gray model of a blended wing-body aircraft with a pointed nose, narrow swept wings and two canted fins.',
+                alt: 'CATIA window with a blue wing-body surface outlined in green, a feature tree of numbered profiles on the left and the Join dialog on the right.',
               },
               {
-                src: '/assets/photos/manta-outline.jpg',
-                plate: true,
-                title: 'From V04 to the manta outline',
-                caption: 'Top views at the same 600 mm span: the CATIA airframe on the left and the wider outline that replaced it on the right.',
+                src: '/assets/photos/manta-catia-body.jpg',
+                title: 'The closed body',
+                caption: 'Screenshot from CATIA: the joined skin closed into a solid body, before the fins were added.',
                 date: 'Dec 2026',
                 credit: '',
-                alt: 'Top views of two aircraft side by side. The left one has narrow swept wings, and the right one has broad curved wings like a manta ray.',
+                alt: 'CATIA window with a dark gray blended wing-body aircraft without fins, and a feature tree ending in a close surface step.',
               },
             ],
           },
@@ -773,52 +762,18 @@ export const projects = [
           'Cruise simulations at 18 m/s, on the airframe without rotors, showed that it would be unstable in pitch at the first estimated center of gravity. The current layout puts the center of gravity about 20 mm farther forward, which should correct that, but cruise has not been simulated with the rotors in place yet.',
           'The aircraft is still being designed and has not been built or flown. These results are simulations with estimated masses, and no hardware test has checked them yet. The tracking pipeline works.',
         ],
-        photos: [
-          {
-            layout: 'wide',
-            src: '/assets/photos/manta-fluent-flow.jpg',
-            plate: true,
-            title: 'Airflow through a rear rotor',
-            caption: 'Ansys Fluent, hover: a side view through one rear rotor, where darker blue is faster downward flow. With the rotor above the wing (left), its downwash hits the wing and spreads around it. Below the wing (right), it leaves freely.',
-            date: 'Dec 2026',
-            credit: '',
-            alt: 'Two side-by-side velocity plots with flow arrows. On the left, air from a rotor above the wing splits around the wing. On the right, air from a rotor below the wing flows straight down.',
-          },
-          {
-            layout: 'gallery',
-            slides: [
-              {
-                src: '/assets/photos/manta-fluent-hover.jpg',
-                plate: true,
-                title: 'Surface pressure in hover',
-                caption: 'Ansys Fluent, both layouts at the same rotor thrust. Red is air pushing on the surface. With the rear rotors above the wing (left) it covers the wing under them, and with them below (right) that patch is gone.',
-                date: 'Dec 2026',
-                credit: '',
-                alt: 'Four pressure maps of the aircraft from above and below. The upper left one has large red patches on the rear of both wings, and the upper right one does not.',
-              },
-              {
-                src: '/assets/photos/manta-fluent-cruise.jpg',
-                plate: true,
-                title: 'Surface pressure in cruise',
-                caption: 'Ansys Fluent at 18 m/s and a 7.5° angle of attack, without rotors and with the elevons 12° up. Blue is suction, which is strongest along the front of the wing. The columns compare 12 mm and 18 mm of upward curve at the tail, and the current layout uses 18 mm.',
-                date: 'Dec 2026',
-                credit: '',
-                alt: 'Four pressure maps of the airframe from above and below, for two tail shapes. The upper surfaces are mostly blue, darkest along the leading edges, and the lower leading edges are orange.',
-              },
-            ],
-          },
-        ],
+        // TODO: screenshots from Ansys Fluent itself, taken by the author or from its own window.
+        photos: [],
       },
     ],
     photos: [
       {
-        src: '/assets/photos/manta-layout.png',
-        plate: true,
-        title: 'MANTA, current layout',
-        caption: 'The 600 mm layout in hover, with the front rotors above the wing and the rear rotors below it. The teal panels are the elevons, its control surfaces.',
+        src: '/assets/photos/manta-catia.jpg',
+        title: 'Airframe in CATIA',
+        caption: 'Screenshot from CATIA: the finished airframe with its two canted fins, before the outline was widened.',
         date: 'Dec 2026',
         credit: '',
-        alt: 'Dark blue model of a manta-shaped aircraft with two canted fins, four rotors, teal control surfaces and landing legs.',
+        alt: 'Dark gray blended wing-body aircraft with a pointed nose, narrow swept wings and two canted fins.',
       },
     ],
   },
