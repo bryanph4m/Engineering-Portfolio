@@ -46,8 +46,11 @@
  *     link:    'https://github.com/…',      // both modes: where the photo clicks through to
  *   }
  *
- *   - Simple / Wikipedia mode renders every field as a floated figure with a
- *     bordered frame, a title, a muted caption and a muted date · credit line.
+ *   - Simple / Wikipedia mode puts the FIRST entry of `projects[].photos`,
+ *     `research.entries[].photos` and `profile.photos` in that section's infobox,
+ *     captioned with its title; the full caption is in the expanded view. Every
+ *     other photo is a floated figure with a bordered frame, a title, a muted
+ *     caption and a muted date · credit line.
  *   - Desk mode pulls ONLY `src` and `link`, and pins the bare photo to the page
  *     as a polaroid (white frame, a little tilt, a drop shadow) — no title,
  *     caption or other text is ever shown on or near it there.
@@ -155,8 +158,8 @@ export const profile = {
  *     Approach   how it was built: architecture, technique, the decisions.
  *     Result     what it actually reached: awards, demo state, metrics, and
  *                honestly, where it stopped.
- *   tools:  short list of languages / frameworks / services / hardware. Both
- *           faces render it as small secondary metadata, never as prose.
+ *   tools:  short list of languages / frameworks / services / hardware, shown
+ *           as metadata (an infobox row in the simple mode), never as prose.
  *   status: one short label — 'Actively developed', 'Completed',
  *           'In development (bench prototype)', 'On hold'. `'TODO'` where the
  *           real status genuinely isn't knowable from the résumé or the repo;
@@ -670,7 +673,8 @@ export const research = {
   // One entry per research program. Each is its own subsection in the simple
   // mode, and their sheets flow onto the desk's blueprint roll in order (an
   // entry with no `sheets` is itself one sheet). `program`/`org`/`dwg` letter
-  // the drafting title block on that entry's sheets.
+  // the drafting title block on that entry's sheets; `program` and `org` are also
+  // the Institution and Location rows of its simple-mode infobox.
   entries: [
     {
       id: 'rocket',

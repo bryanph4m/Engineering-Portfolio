@@ -114,7 +114,7 @@ function FigureCaption({ photo, children }) {
  * Clicking outside the expanded frame lands on the dialog's backdrop and closes
  * it; Esc closes it too (native).
  */
-function WikiFigure({ photo }) {
+function WikiFigure({ photo, className = 'wiki__figure' }) {
   const slides = photo.slides?.length ? photo.slides : [photo]
   const n = slides.length
   const [i, setI] = useState(0)
@@ -129,7 +129,7 @@ function WikiFigure({ photo }) {
   ) : null
   const open = () => { if (!dialog.current.open) dialog.current.showModal() }
   return (
-    <figure className="wiki__figure" aria-roledescription={n > 1 ? 'slideshow' : undefined}>
+    <figure className={className} aria-roledescription={n > 1 ? 'slideshow' : undefined}>
       <div className="wiki__slides" onClick={(e) => { if (!e.target.closest('a')) open() }}>
         {slides.map((s, k) => (
           <div key={k} className="wiki__slide" aria-hidden={k !== i}>
@@ -170,7 +170,7 @@ function WikiFigure({ photo }) {
   )
 }
 
-/** Render a section's photo list as a stack of floated figures, or nothing. */
+/** Render a photo list as a stack of floated figures, or nothing. */
 function Figures({ photos }) {
   if (!photos?.length) return null
   return photos.map((p, i) => <WikiFigure key={i} photo={p} />)
@@ -201,28 +201,42 @@ function ResearchBody({ s }) {
 }
 
 /**
- * A project's two secondary fields — tools used and project status — as a small
- * fact list under the prose. Deliberately quieter than the Objective/Approach/
- * Result sections above it: this is the infobox half of the entry, short
- * labelled facts rather than article body.
+ * Wikipedia's infobox: a tinted title band, the lead image, then label/value
+ * rows. `rows` is `[label, value]` pairs; a row with no value is left out, and so
+ * is the image when an entry has none. The lead image is an ordinary WikiFigure,
+ * so it keeps its slideshow and expanded view. Only its title fits as a caption
+ * here (simple.css hides the rest); the full caption is in the expanded view.
  */
-function ProjectFacts({ project }) {
-  if (!project.tools?.length && !project.status) return null
+function Infobox({ title, photo, rows, className = '' }) {
   return (
-    <dl className="wiki__facts">
-      {project.tools?.length ? (
-        <>
-          <dt>Tools used</dt>
-          <dd>{project.tools.join(' · ')}</dd>
-        </>
-      ) : null}
-      {project.status ? (
-        <>
-          <dt>Project status</dt>
-          <dd>{project.status}</dd>
-        </>
-      ) : null}
-    </dl>
+    <aside className={`wiki__infobox ${className}`} aria-label={title}>
+      <div className="wiki__infobox-title">{title}</div>
+      {photo ? <WikiFigure photo={photo} className="wiki__infobox-figure" /> : null}
+      <table className="wiki__infobox-rows">
+        <tbody>
+          {rows.filter(([, value]) => value).map(([label, value]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </aside>
+  )
+}
+
+/** A link that opens in a new tab, or the mail client. */
+function OutLink({ href, children }) {
+  return (
+    <a
+      className="wiki-link"
+      href={href}
+      target={href.startsWith('mailto:') ? undefined : '_blank'}
+      rel="noopener noreferrer"
+    >
+      {children}
+    </a>
   )
 }
 
@@ -305,8 +319,27 @@ function buildArticles(go) {
       // Longer-form body prose the simple mode shows after the lead. Desk mode
       // never reads this; see profile.extended in portfolio.js.
       extended: profile.extended,
-      // Article-level figures (simple mode only), floated beside the intro.
-      photos: profile.photos,
+      infobox: {
+        title: profile.name,
+        photo: profile.photos[0],
+        className: 'wiki__infobox--portrait',
+        rows: [
+          ['Education', resume.sections.find((s) => s.label === 'Education').entries.map((e) => (
+            <div key={e.title}>
+              {e.title}
+              <div className="wiki__infobox-sub">{e.sub}</div>
+            </div>
+          ))],
+          ['Location', profile.location],
+          ['Fields', <span className="wiki__infobox-fields">{disciplineLabels.join(', ')}</span>],
+          ['Links', contact.links.map((l, i) => (
+            <span key={l.kind}>
+              {i ? ' · ' : null}
+              <OutLink href={l.href}>{l.kind}</OutLink>
+            </span>
+          ))],
+        ],
+      },
       subsections: [
         {
           id: 'roles',
@@ -355,18 +388,29 @@ function buildArticles(go) {
       subsections: projects.map((p) => ({
         id: p.id,
         heading: p.name,
-        photos: p.photos,
+        infobox: {
+          title: p.name,
+          photo: p.photos[0],
+          rows: [
+            ['Type', p.category],
+            ['Status', p.status],
+            ['Tools', p.tools.join(', ')],
+            ['Source', p.github?.url
+              ? <OutLink href={p.github.url}>{new URL(p.github.url).pathname.slice(1)}</OutLink>
+              : null],
+          ],
+        },
+        more: p.photos.slice(1),
         render: () => (
           <>
-            <p className="wiki__meta">{p.category} · {p.summary}</p>
+            <p className="wiki__meta">{p.summary}</p>
             {p.detail?.map((sec, i) => (
-              <div key={i} className="wiki__block">
+              <div key={i}>
                 {sec.heading ? <h3 className="wiki__h3">{sec.heading}</h3> : null}
                 <Figures photos={sec.photos} />
                 {sec.body.map((para, j) => <p key={j}>{para}</p>)}
               </div>
             ))}
-            <ProjectFacts project={p} />
           </>
         ),
       })),
@@ -382,16 +426,22 @@ function buildArticles(go) {
       ),
       // One subsection per research entry. An entry and its blueprint sheets
       // share a shape, so the same body renders both; the sheets nest under the
-      // entry as h3s. Entry figures ride the subsection, sheet figures their h3.
+      // entry as h3s. The entry's lead image is in its infobox; sheet figures ride
+      // their h3.
       subsections: research.entries.map((e) => ({
         id: e.id,
         heading: e.title,
-        photos: e.photos,
+        infobox: {
+          title: e.title,
+          photo: e.photos?.[0],
+          rows: [['Institution', e.program], ['Location', e.org]],
+        },
+        more: e.photos?.slice(1),
         render: () => (
           <>
             <ResearchBody s={e} />
             {e.sheets?.map((s) => (
-              <div key={s.id} className="wiki__block">
+              <div key={s.id}>
                 <h3 className="wiki__h3">{s.title}</h3>
                 <Figures photos={s.photos} />
                 <ResearchBody s={s} />
@@ -452,14 +502,7 @@ function buildArticles(go) {
               {contact.links.map((l, i) => (
                 <li key={i}>
                   <span className="wiki__contact-kind">{l.kind}</span>
-                  <a
-                    className="wiki-link"
-                    href={l.href}
-                    target={l.href.startsWith('mailto:') ? undefined : '_blank'}
-                    rel="noopener noreferrer"
-                  >
-                    {l.label}
-                  </a>
+                  <OutLink href={l.href}>{l.label}</OutLink>
                 </li>
               ))}
             </ul>
@@ -660,15 +703,7 @@ function TopLinks() {
   return (
     <nav className="wiki__top-links" aria-label="Resume and profiles">
       {links.map((l) => (
-        <a
-          key={l.kind}
-          className="wiki-link"
-          href={l.href}
-          target={l.href.startsWith('mailto:') ? undefined : '_blank'}
-          rel="noopener noreferrer"
-        >
-          {l.kind}
-        </a>
+        <OutLink key={l.kind} href={l.href}>{l.kind}</OutLink>
       ))}
     </nav>
   )
@@ -737,8 +772,7 @@ function Article({ article }) {
           <Toc items={article.subsections} />
         </details>
       ) : null}
-      {/* Article-level figures float beside the intro (simple mode only). */}
-      <Figures photos={article.photos} />
+      {article.infobox ? <Infobox {...article.infobox} /> : null}
       <div className="wiki__lead">{article.lead}</div>
       {/* Optional longer-form body prose (simple mode only). Renders after the
           lead like a Wikipedia intro; absent or empty just leaves the lead. */}
@@ -753,9 +787,13 @@ function Article({ article }) {
       {article.subsections.map((s) => (
         <section key={s.id} id={s.id} className="wiki__section">
           <h2 className="wiki__h2">{s.heading}</h2>
-          {/* Per-subsection figures float right; text wraps beside them. */}
-          <Figures photos={s.photos} />
+          {s.infobox ? <Infobox {...s.infobox} /> : null}
           {s.render()}
+          {/* Any photo after the lead image goes below the text, where it can't
+              leave a blank band beside it. */}
+          {s.more?.length ? (
+            <div className="wiki__more"><Figures photos={s.more} /></div>
+          ) : null}
         </section>
       ))}
     </article>

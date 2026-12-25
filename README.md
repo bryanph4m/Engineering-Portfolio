@@ -207,10 +207,15 @@ encyclopedia articles. How it is put together:
   the article's Contents (in the sidebar, with the current section in bold) are
   sticky; below 800px, or when the hamburger closes the sidebar, Contents becomes
   a collapsed box in the article. The sidebar (220px) and article (880px) are
-  centred as one group, and text stops at 40rem so lines stay under 95 characters.
+  centred as one group, and text stops at 39rem so lines stay under 95 characters.
 - **Type.** Body text is the system sans stack; only h1, h2 and the wordmark are
   serif, in self-hosted Libertinus Serif 400 (`@fontsource/libertinus-serif`,
   latin subset).
+- **Infoboxes.** Every project, research entry and the About article opens with one
+  (`Infobox` in `SimpleMode.jsx`): the first entry of its `photos` as the lead image,
+  then rows built from existing fields. Only the image's `title` shows as its caption
+  there; the full caption is in the expanded view. A project with no photo gets a box
+  with no image. Any later `photos` go below the section's text.
 
 ## Project layout
 
@@ -268,9 +273,9 @@ Notes:
   and why), **Approach** (how it was built), **Result** (what it actually
   reached) — plus two small secondary fields, `tools` (a short list) and
   `status` (a short label, or `'TODO'` where the real status genuinely isn't
-  knowable). Both modes render the three sections as headed prose and the two
-  fields as quieter metadata: a ruled fact list under the entry in simple mode,
-  a stamp block at the foot of the drawing on the desk. Each `detail` section
+  knowable). The three sections render as headed prose. The two fields are rows in
+  the project's infobox, with `category` as Type and `github.url` as Source.
+  `specs` is not rendered. Each `detail` section
   also takes its own `photos: []` in the usual shape, so an Approach or Result
   image travels with that section through pagination.
   `npm run check:projects` fails if a project is missing one of the five, if a
@@ -399,9 +404,10 @@ entries — and each mode presents them its own way.
 
    The arrays live on `profile.photos` (About), each `projects[i].photos`,
    each `research.entries[i].photos` (entry intro), and each `research.entries[i].sheets[j].photos`.
-3. **Simple / Wikipedia mode** renders each photo as a proper floated figure:
-   a bordered thumbnail with a **bold title**, a muted caption, a muted
-   `date · credit` line, and real `alt` text on the image.
+3. **Simple / Wikipedia mode** puts the first photo of a project, a research entry
+   or the About list in that section's infobox, captioned with its title. Every
+   other photo is a floated figure: a bordered thumbnail with a **bold title**, a
+   muted caption, a muted `date · credit` line, and real `alt` text on the image.
 4. **Desk mode** pins the **bare photo only** to the page as a polaroid — white
    frame, a little tilt, a drop shadow — with *no* title, caption or other text
    anywhere near it. `projects[].photos` and `research.entries[].sheets[].photos` become
