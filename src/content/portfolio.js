@@ -707,8 +707,8 @@ export const projects = [
     // REVIEW: the layout, simulation text and pictures (2026-12-24) are from the author's
     // project files, Sessions/VTOL-Code/VTOL_Codex_Transfer: V04 is the CATIA export,
     // MANTA 07 and V08.1B are later scripted CAD (not CATIA), and the numbers are from
-    // the V07.4, V08.1, V08.2, V08.3 and V08.5 READMEs. The pictures are the
-    // author's own CATIA screenshots (2026-12-14), cropped to leave out the account name.
+    // the V07.4, V08.1, V08.2, V08.3 and V08.5 READMEs. The picture is the
+    // author's own CATIA screenshot (2026-12-14), cropped to leave out the account name.
     // Screenshots only here, at the author's request: no scripted or generated renders.
     id: 'manta',
     name: 'MANTA (VTOL UAV)',
@@ -731,29 +731,7 @@ export const projects = [
           'Four rotors lift the aircraft. The front pair sits above the wing and tilts forward for cruise, and the rear pair sits below the wing and stays vertical. Landing legs hold the body level on the ground. The estimated mass is 874 g, including a 10% allowance for growth.',
           "The tracking software is a real-time Python pipeline that I am building with a teammate. YOLO11n detects people, ByteTrack keeps each person's ID from frame to frame, and clicking on someone selects them as the target. The output is a normalized frame-center error signal, which says how far the target is from the middle of the picture. Detection is CUDA-accelerated on a desktop GPU. The same pipeline also runs on a Raspberry Pi 5, the computer chosen for the aircraft, where detection uses the CPU for now.",
         ],
-        photos: [
-          {
-            layout: 'gallery',
-            slides: [
-              {
-                src: '/assets/photos/manta-catia-join.jpg',
-                title: 'Joining the surfaces in CATIA',
-                caption: 'Screenshot from CATIA: the upper and lower surfaces and two fill surfaces being joined into one skin. The tree on the left lists the profiles they were built from.',
-                date: 'Dec 2026',
-                credit: '',
-                alt: 'CATIA window with a blue wing-body surface outlined in green, a feature tree of numbered profiles on the left and the Join dialog on the right.',
-              },
-              {
-                src: '/assets/photos/manta-catia-body.jpg',
-                title: 'The closed body',
-                caption: 'Screenshot from CATIA: the joined skin closed into a solid body, before the fins were added.',
-                date: 'Dec 2026',
-                credit: '',
-                alt: 'CATIA window with a dark gray blended wing-body aircraft without fins, and a feature tree ending in a close surface step.',
-              },
-            ],
-          },
-        ],
+        photos: [],
       },
       {
         heading: 'Result',
