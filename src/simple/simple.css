@@ -986,8 +986,8 @@ html:has(.wiki__lightbox) {
 }
 .wiki__mp-gallery > div {
   --r: calc(var(--w) / var(--h));
-  flex: var(--r) 1 calc(var(--r) * 130px);
-  max-width: calc(var(--r) * 220px);
+  flex: var(--r) 1 calc(var(--r) * 110px);
+  max-width: calc(var(--r) * 160px);
   font-size: 0.9333em;
   line-height: 1.35;
 }

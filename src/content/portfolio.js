@@ -704,7 +704,12 @@ export const projects = [
     // TODO: the résumé says "for Raspberry Pi with CUDA-accelerated YOLO11n", but CUDA
     // needs an NVIDIA GPU and the repo runs detection on the Pi's CPU. The text below
     // follows the repo.
-    // TODO: no photos yet. A CATIA render of the airframe would carry this entry.
+    // REVIEW: the layout, simulation text and pictures (2026-12-24) are from the author's
+    // project files, Sessions/VTOL-Code/VTOL_Codex_Transfer: V04 is the CATIA export,
+    // MANTA 07 and V08.1B are later scripted CAD (not CATIA), and the numbers are from
+    // the V07.4, V08.1, V08.2, V08.3 and V08.5 READMEs. The model pictures are drawn from
+    // those files with the project's own viewers. The Fluent plots are the project's,
+    // with their title lines cropped off.
     id: 'manta',
     name: 'MANTA (VTOL UAV)',
     category: 'Aircraft design · Computer vision',
@@ -722,20 +727,100 @@ export const projects = [
       {
         heading: 'Approach',
         body: [
-          'The airframe is a blended wing-body with twin canted fins. I modeled it in CATIA 3DEXPERIENCE from 70 spline profiles, then ran parametric sizing studies across 400–700 mm wingspans to compare wing loading, structural mass and room for the avionics.',
+          'The airframe is a blended wing-body with twin canted fins. I modeled it in CATIA 3DEXPERIENCE from 70 spline profiles, then ran parametric sizing studies across 400–700 mm wingspans to compare wing loading, structural mass and room for the avionics. I settled on a 600 mm span and a wider outline, shaped like a manta ray, with about 35% more wing and body area.',
+          'Four rotors lift the aircraft. The front pair sits above the wing and tilts forward for cruise, and the rear pair sits below the wing and stays vertical. Landing legs hold the body level on the ground. The estimated mass is 874 g, including a 10% allowance for growth.',
           "The tracking software is a real-time Python pipeline that I am building with a teammate. YOLO11n detects people, ByteTrack keeps each person's ID from frame to frame, and clicking on someone selects them as the target. The output is a normalized frame-center error signal, which says how far the target is from the middle of the picture. Detection is CUDA-accelerated on a desktop GPU. The same pipeline also runs on a Raspberry Pi 5, the computer chosen for the aircraft, where detection uses the CPU for now.",
         ],
-        photos: [],
+        photos: [
+          {
+            src: '/assets/photos/manta-tilt.png',
+            plate: true,
+            title: 'Front rotors tilting',
+            caption: 'The front pair tilted 45° forward, halfway between hover and cruise. The rear pair stays vertical.',
+            date: 'Dec 2026',
+            credit: '',
+            alt: 'The same aircraft model with its two front rotors tilted forward and its rear rotors level.',
+          },
+          {
+            layout: 'gallery',
+            slides: [
+              {
+                src: '/assets/photos/manta-catia.png',
+                plate: true,
+                title: 'CATIA airframe (V04)',
+                caption: 'The airframe I modeled in CATIA, before the outline was widened. Drawn from the CATIA export.',
+                date: 'Dec 2026',
+                credit: '',
+                alt: 'Dark gray model of a blended wing-body aircraft with a pointed nose, narrow swept wings and two canted fins.',
+              },
+              {
+                src: '/assets/photos/manta-outline.jpg',
+                plate: true,
+                title: 'From V04 to the manta outline',
+                caption: 'Top views at the same 600 mm span: the CATIA airframe on the left and the wider outline that replaced it on the right.',
+                date: 'Dec 2026',
+                credit: '',
+                alt: 'Top views of two aircraft side by side. The left one has narrow swept wings, and the right one has broad curved wings like a manta ray.',
+              },
+            ],
+          },
+        ],
       },
       {
         heading: 'Result',
         body: [
-          'The aircraft is still being designed and has not been built or flown. So far there is a CATIA airframe model, the sizing studies and a working tracking pipeline.',
+          'Ansys Fluent simulations of hover settled where the rear rotors go. With the same 8.57 N of rotor thrust, 6.98 N of upward force was left with them below the wing and only 3.94 N with them above it, mostly because their downwash no longer hits the wing. Later runs put the thrust needed to hover at about 10.4 N, roughly 21% more than the weight, with 55% of it on the front pair.',
+          'Cruise simulations at 18 m/s, on the airframe without rotors, showed that it would be unstable in pitch at the first estimated center of gravity. The current layout puts the center of gravity about 20 mm farther forward, which should correct that, but cruise has not been simulated with the rotors in place yet.',
+          'The aircraft is still being designed and has not been built or flown. These results are simulations with estimated masses, and no hardware test has checked them yet. The tracking pipeline works.',
         ],
-        photos: [],
+        photos: [
+          {
+            layout: 'wide',
+            src: '/assets/photos/manta-fluent-flow.jpg',
+            plate: true,
+            title: 'Airflow through a rear rotor',
+            caption: 'Ansys Fluent, hover: a side view through one rear rotor, where darker blue is faster downward flow. With the rotor above the wing (left), its downwash hits the wing and spreads around it. Below the wing (right), it leaves freely.',
+            date: 'Dec 2026',
+            credit: '',
+            alt: 'Two side-by-side velocity plots with flow arrows. On the left, air from a rotor above the wing splits around the wing. On the right, air from a rotor below the wing flows straight down.',
+          },
+          {
+            layout: 'gallery',
+            slides: [
+              {
+                src: '/assets/photos/manta-fluent-hover.jpg',
+                plate: true,
+                title: 'Surface pressure in hover',
+                caption: 'Ansys Fluent, both layouts at the same rotor thrust. Red is air pushing on the surface. With the rear rotors above the wing (left) it covers the wing under them, and with them below (right) that patch is gone.',
+                date: 'Dec 2026',
+                credit: '',
+                alt: 'Four pressure maps of the aircraft from above and below. The upper left one has large red patches on the rear of both wings, and the upper right one does not.',
+              },
+              {
+                src: '/assets/photos/manta-fluent-cruise.jpg',
+                plate: true,
+                title: 'Surface pressure in cruise',
+                caption: 'Ansys Fluent at 18 m/s and a 7.5° angle of attack, without rotors and with the elevons 12° up. Blue is suction, which is strongest along the front of the wing. The columns compare 12 mm and 18 mm of upward curve at the tail, and the current layout uses 18 mm.',
+                date: 'Dec 2026',
+                credit: '',
+                alt: 'Four pressure maps of the airframe from above and below, for two tail shapes. The upper surfaces are mostly blue, darkest along the leading edges, and the lower leading edges are orange.',
+              },
+            ],
+          },
+        ],
       },
     ],
-    photos: [],
+    photos: [
+      {
+        src: '/assets/photos/manta-layout.png',
+        plate: true,
+        title: 'MANTA, current layout',
+        caption: 'The 600 mm layout in hover, with the front rotors above the wing and the rear rotors below it. The teal panels are the elevons, its control surfaces.',
+        date: 'Dec 2026',
+        credit: '',
+        alt: 'Dark blue model of a manta-shaped aircraft with two canted fins, four rotors, teal control surfaces and landing legs.',
+      },
+    ],
   },
   // Every project on the résumé (re-read 2026-12-24) has an entry above: Navless and
   // MANTA, plus Mission Launch Rocketry. The RWF DAF Saturation Tank is no longer on
