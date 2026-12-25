@@ -42,7 +42,7 @@ export default function ContactBooking() {
         <p>
           <a className="wiki-link" href={b.confirmation.cancelUrl}>Cancel this booking</a>
           {' · '}
-          <a className="wiki-link" onClick={b.reset}>Book another</a>
+          <button type="button" className="wiki-link" onClick={b.reset}>Book another</button>
         </p>
       </div>
     )
@@ -67,7 +67,7 @@ export default function ContactBooking() {
         </label>
         {b.error && <p className="wiki__booking-error">{b.error}</p>}
         <p className="wiki__booking-actions">
-          <a className="wiki-link" onClick={() => b.setSelectedSlot(null)}>← back</a>{' '}
+          <button type="button" className="wiki-link" onClick={() => b.setSelectedSlot(null)}>← back</button>{' '}
           <button
             type="button"
             className="wiki__download wiki__booking-submit"
@@ -105,7 +105,7 @@ export default function ContactBooking() {
           ))}
         </div>
         <p>
-          <a className="wiki-link" onClick={() => b.setSelectedDate(null)}>← back to calendar</a>
+          <button type="button" className="wiki-link" onClick={() => b.setSelectedDate(null)}>← back to calendar</button>
         </p>
       </div>
     )

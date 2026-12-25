@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   mainPage, profile, projects, research, resume, contact, sections, disciplineLabels,
 } from '../content/portfolio'
@@ -15,6 +16,74 @@ import './simple.css'
  * serif h1/h2, underlined headers and plain blue hyperlinks. The page itself
  * scrolls; the header and the left column are sticky.
  */
+
+/* ------------------------------------------------------------------ */
+/* Routes: #/ is the Main Page, #/projects an article, and             */
+/* #/projects/navless a section of it.                                 */
+/* ------------------------------------------------------------------ */
+const hrefTo = (section, anchor) =>
+  `#/${[section === 'main' ? null : section, anchor].filter(Boolean).join('/')}`
+
+function parseHash() {
+  const [section, anchor = null] = window.location.hash.replace(/^#\/?/, '').split('/')
+  return sections.some((s) => s.id === section) ? { section, anchor } : { section: 'main', anchor: null }
+}
+
+/** A link to an article, or to one of its sections. */
+const link = (label, section, anchor) => (
+  <a className="wiki-link" href={hrefTo(section, anchor)}>{label}</a>
+)
+
+// Instant, like Wikipedia. The offset under the sticky header is
+// `scroll-padding-top` in simple.css.
+function scrollToAnchor(id) {
+  const el = id && document.getElementById(id)
+  if (el) el.scrollIntoView({ block: 'start' })
+  else window.scrollTo(0, 0)
+}
+
+const saveScroll = () => window.history.replaceState({ y: window.scrollY }, '')
+
+/**
+ * The current route, following the address bar. Every history entry remembers how
+ * far down it was scrolled, so Back, Forward and refresh return to that spot; a
+ * link followed or pasted for the first time has none and goes to its section.
+ * (The browser can't do this itself: it would scroll before the article changes.)
+ */
+function useRoute() {
+  const [route, setRoute] = useState(parseHash)
+  useEffect(() => {
+    let timer
+    const land = ({ anchor }) => {
+      const y = window.history.state?.y
+      if (y == null) scrollToAnchor(anchor)
+      else window.scrollTo(0, y)
+    }
+    const onHash = () => {
+      clearTimeout(timer)
+      const next = parseHash()
+      flushSync(() => setRoute(next))
+      land(next)
+      // Carry on tabbing from the place the link led to.
+      const target = document.getElementById(next.anchor) ?? document.querySelector('.wiki__main')
+      target.focus({ preventScroll: true })
+    }
+    const onScroll = () => {
+      clearTimeout(timer)
+      timer = setTimeout(saveScroll, 150)
+    }
+    window.history.scrollRestoration = 'manual'
+    land(parseHash())
+    window.addEventListener('hashchange', onHash)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('hashchange', onHash)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+  return route
+}
 
 /** "a, b, and c" for prose. */
 function andList(a) {
@@ -254,10 +323,16 @@ function Below({ photos }) {
  *  then also shows in full below the text. */
 const leadPhoto = (photos) => (photos?.[0]?.layout === 'gallery' ? photos[0].slides[0] : photos?.[0])
 
-/** What the Main Page needs of every project and research entry, by id. */
+/** What the Main Page and the page previews need of every project and research
+ *  entry, by id: `intro` is its first full paragraph, `opening` where it starts. */
 const ENTRIES = new Map([
-  ...projects.map((p) => ({ ...p, section: 'projects', intro: p.detail[0].body[0] })),
-  ...research.entries.map((e) => ({ ...e, section: 'research', name: e.title, intro: e.extended[0] })),
+  ...projects.map((p) => {
+    const intro = p.detail[0].body[0]
+    return { ...p, section: 'projects', intro, opening: intro }
+  }),
+  ...research.entries.map((e) => (
+    { ...e, section: 'research', name: e.title, intro: e.extended[0], opening: e.lead }
+  )),
 ].map((e) => [e.id, { ...e, photo: e.photos[0]?.slides?.[0] ?? e.photos[0] }]))
 
 /**
@@ -382,15 +457,10 @@ function ResumePreview() {
 }
 
 /**
- * Article definitions, keyed by section id. Each is a function of `go` (the
- * navigation callback) so bodies can carry internal cross-links. Every string
- * here comes straight from the shared portfolio data.
+ * Article definitions, keyed by section id. Every string here comes straight from
+ * the shared portfolio data.
  */
-function buildArticles(go) {
-  const link = (label, section, anchor) => (
-    <a className="wiki-link" onClick={() => go(section, anchor)}>{label}</a>
-  )
-
+function buildArticles() {
   return {
     about: {
       title: 'About',
@@ -604,12 +674,14 @@ function buildArticles(go) {
   }
 }
 
+const ARTICLES = buildArticles()
+
 // Flat search index over every section and subsection. Built once — it only
 // depends on the static content.
 const SEARCH_INDEX = [
   {
     section: 'about', anchor: 'roles', label: 'About',
-    text: `${profile.name} ${profile.location} ${profile.roles.map((r) => r.lead + r.emphasis).join(' ')} ${profile.motto} ${profile.now.map((n) => n.label).join(' ')}`,
+    text: `${profile.name} ${profile.location} ${profile.roles.map((r) => r.lead + r.emphasis).join(' ')} ${profile.motto} ${profile.now.map((n) => n.label).join(' ')} ${profile.extended.join(' ')}`,
   },
   ...projects.map((p) => ({
     section: 'projects', anchor: p.id, label: p.name,
@@ -618,7 +690,7 @@ const SEARCH_INDEX = [
   ...research.entries.map((e) => ({
     section: 'research', anchor: e.id, label: e.title,
     text: [e, ...(e.sheets ?? [])]
-      .map((s) => `${s.title} ${s.sub ?? ''} ${s.lead ?? ''} ${s.credit ?? ''} ${s.program ?? ''} ${s.org ?? ''} ${(s.notes ?? []).join(' ')} ${(s.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`)
+      .map((s) => `${s.title} ${s.sub ?? ''} ${s.lead ?? ''} ${s.credit ?? ''} ${s.program ?? ''} ${s.org ?? ''} ${(s.notes ?? []).join(' ')} ${(s.extended ?? []).join(' ')} ${(s.photos ?? []).flatMap((ph) => ph.slides ?? [ph]).map((ph) => `${ph.title ?? ''} ${ph.caption ?? ''}`).join(' ')}`)
       .join(' '),
   })),
   // The Resume article is the embedded PDF, so it has no subsections to index.
@@ -640,13 +712,6 @@ const SEARCH_INDEX = [
     text: 'book a meeting schedule calendar call',
   },
 ].map((e, i) => ({ ...e, key: i, haystack: `${e.label} ${e.text}`.toLowerCase() }))
-
-// Instant, like Wikipedia. The offset under the sticky header is
-// `scroll-padding-top` in simple.css.
-function scrollToAnchor(id) {
-  if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' })
-  else window.scrollTo(0, 0)
-}
 
 /* ------------------------------------------------------------------ */
 /* Appearance settings — SIMPLE MODE ONLY                              */
@@ -799,24 +864,21 @@ function TopLinks() {
  * The article's Contents, with the section being read marked as current. The
  * state lives here so scrolling re-renders this list and nothing else.
  */
-function Toc({ items }) {
+function Toc({ items, section, anchor }) {
   const [current, setCurrent] = useState(null) // null = above the first section
-  const clicked = useRef(null)
   const update = useCallback(() => {
+    const topOf = (id) => document.getElementById(id)?.getBoundingClientRect().top
     const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
     if (atEnd) {
       // The last sections may be too short to reach the top of the window, so
-      // position can't tell them apart: trust the link that was clicked.
-      setCurrent(clicked.current ?? (window.scrollY > 0 ? items.at(-1).id : null))
+      // position can't tell them apart: trust the address while it is in view.
+      setCurrent(topOf(anchor) >= 0 ? anchor : window.scrollY > 0 ? items.at(-1).id : null)
       return
     }
-    clicked.current = null
     const line = window.scrollY > 0 ? window.innerHeight / 4 : 0
-    setCurrent(items.findLast((it) =>
-      document.getElementById(it.id)?.getBoundingClientRect().top <= line)?.id ?? null)
-  }, [items])
+    setCurrent(items.findLast((it) => topOf(it.id) <= line)?.id ?? null)
+  }, [items, anchor])
   useEffect(() => {
-    clicked.current = null
     update()
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
@@ -830,16 +892,7 @@ function Toc({ items }) {
     <ul className="wiki__toc-list">
       {[{ id: null, heading: '(Top)' }, ...items].map((it) => (
         <li key={it.heading}>
-          <a
-            href={`#${it.id ?? ''}`}
-            aria-current={current === it.id ? 'true' : undefined}
-            onClick={(e) => {
-              e.preventDefault()
-              scrollToAnchor(it.id)
-              clicked.current = it.id
-              update()
-            }}
-          >
+          <a href={hrefTo(section, it.id)} aria-current={current === it.id ? 'true' : undefined}>
             {it.heading}
           </a>
         </li>
@@ -860,10 +913,8 @@ function PhotoImg({ photo, className }) {
  * The landing page, laid out like Wikipedia's: a welcome strip, then bordered
  * boxes under tinted bands. Driven by `mainPage` in portfolio.js.
  */
-function MainPage({ go }) {
-  const link = (id, children, cls = '') => (
-    <a className={`wiki-link ${cls}`} onClick={() => go(ENTRIES.get(id).section, id)}>{children}</a>
-  )
+function MainPage() {
+  const entryLink = (id, children) => link(children, ENTRIES.get(id).section, id)
   const box = (name, heading, body) => (
     <section className={`wiki__mp-box wiki__mp-box--${name}`}>
       <h2>{heading}</h2>
@@ -875,7 +926,7 @@ function MainPage({ go }) {
     <ul className="wiki__list">
       {list.map(({ id, text }) => {
         const [before, label, after] = text.split(/\[\[|\]\]/)
-        return <li key={text}>{before}<strong>{link(id, label)}</strong>{after}</li>
+        return <li key={text}>{before}<strong>{entryLink(id, label)}</strong>{after}</li>
       })}
     </ul>
   )
@@ -890,17 +941,17 @@ function MainPage({ go }) {
         </div>
         <ul>
           {sections.filter((s) => ['projects', 'research', 'resume'].includes(s.id)).map((s) => (
-            <li key={s.id}><a className="wiki-link" onClick={() => go(s.id)}>{s.title}</a></li>
+            <li key={s.id}>{link(s.title, s.id)}</li>
           ))}
         </ul>
       </header>
       {box('featured', 'Featured project', (
         <>
-          {featured.photo ? link(featured.id, <PhotoImg photo={featured.photo} className="wiki__mp-photo" />, 'wiki__mp-photo-link') : null}
+          {featured.photo ? entryLink(featured.id, <PhotoImg photo={featured.photo} className="wiki__mp-photo" />) : null}
           <p>
-            <strong>{link(featured.id, featured.name)}</strong>
+            <strong>{entryLink(featured.id, featured.name)}</strong>
             <br />
-            {featured.intro} ({link(featured.id, 'Full article...')})
+            {featured.intro} ({entryLink(featured.id, 'Full article...')})
           </p>
         </>
       ))}
@@ -910,7 +961,7 @@ function MainPage({ go }) {
         <div className="wiki__mp-gallery">
           {selected.map((e) => (
             <div key={e.id} style={sizeOf(e.photo).style}>
-              {link(e.id, <><PhotoImg photo={e.photo} className="wiki__mp-thumb" />{e.name}</>)}
+              {entryLink(e.id, <><PhotoImg photo={e.photo} className="wiki__mp-thumb" />{e.name}</>)}
             </div>
           ))}
         </div>
@@ -919,14 +970,100 @@ function MainPage({ go }) {
   )
 }
 
-function Article({ article }) {
+/**
+ * Wikipedia's page previews: resting the mouse on a link to a project or research
+ * entry, or reaching it with the keyboard, shows a card with its picture and first
+ * sentence. One listener serves every such link. The card can be hovered, and goes
+ * away on Esc, on a click, or when the pointer or focus moves on. Contents and
+ * search results are lists to scan, and the featured photo already has its text
+ * beside it, so those get none.
+ */
+const PREVIEWED = 'a[href^="#/projects/"], a[href^="#/research/"]'
+const NOT_PREVIEWED = '.wiki__toc-list, .wiki__results, .wiki__mp-box--featured > a'
+const PREVIEW_W = 320 // matches .wiki__preview
+
+function PagePreview() {
+  const [shown, setShown] = useState(null) // { a, entry, style }
+  const card = useRef(null)
+
+  useEffect(() => {
+    let timer
+    let current = null
+    const show = (a, y) => {
+      const entry = ENTRIES.get(a.hash.split('/').at(-1))
+      if (!entry || !a.isConnected) return
+      // A link broken over two lines has two boxes: use the one being pointed at.
+      const boxes = [...a.getClientRects()]
+      const r = boxes.find((b) => y >= b.top && y <= b.bottom) ?? boxes[0]
+      const above = window.innerHeight - r.bottom < 340 && r.top > window.innerHeight - r.bottom
+      current = a
+      setShown({
+        a,
+        entry,
+        style: {
+          left: Math.max(8, Math.min(r.left, document.documentElement.clientWidth - PREVIEW_W - 8)),
+          top: window.scrollY + (above ? r.top - 8 : r.bottom + 8),
+          transform: above ? 'translateY(-100%)' : undefined,
+        },
+      })
+    }
+    const hide = () => {
+      clearTimeout(timer)
+      current = null
+      setShown(null)
+    }
+    const linkAt = (el) => {
+      const a = el.closest?.(PREVIEWED)
+      return a && !a.closest(NOT_PREVIEWED) ? a : null
+    }
+    const onOver = (e) => {
+      if (e.pointerType === 'touch') return
+      clearTimeout(timer)
+      const a = linkAt(e.target)
+      if ((a && a === current) || card.current?.contains(e.target)) return
+      if (a) timer = setTimeout(show, 300, a, e.clientY)
+      else if (current) timer = setTimeout(hide, 200)
+    }
+    const onFocus = (e) => {
+      const a = linkAt(e.target)
+      hide()
+      if (a?.matches(':focus-visible')) timer = setTimeout(show, 300, a)
+    }
+    const onKey = (e) => { if (e.key === 'Escape') hide() }
+    const on = { pointerover: onOver, focusin: onFocus, focusout: hide, keydown: onKey, click: hide }
+    for (const type in on) document.addEventListener(type, on[type])
+    return () => {
+      clearTimeout(timer)
+      for (const type in on) document.removeEventListener(type, on[type])
+    }
+  }, [])
+
+  useEffect(() => {
+    shown?.a.setAttribute('aria-describedby', 'wiki-preview')
+    return () => shown?.a.removeAttribute('aria-describedby')
+  }, [shown])
+
+  if (!shown) return null
+  const { entry, style } = shown
+  return (
+    <div className="wiki__preview" id="wiki-preview" role="tooltip" ref={card} style={style}>
+      {entry.photo ? <PhotoImg photo={entry.photo} className="wiki__preview-photo" /> : null}
+      <p>
+        <strong>{entry.name}</strong>
+        <span>{entry.opening.split(/(?<=[.!?]) (?=[A-Z])/)[0]}</span>
+      </p>
+    </div>
+  )
+}
+
+function Article({ article, section, anchor }) {
   return (
     <article className="wiki__article">
       <h1 className="wiki__title">{article.title}</h1>
       {article.subsections.length > 1 ? (
         <details className="wiki__toc-box">
           <summary>Contents</summary>
-          <Toc items={article.subsections} />
+          <Toc items={article.subsections} section={section} anchor={anchor} />
         </details>
       ) : null}
       {article.infobox ? <Infobox {...article.infobox} /> : null}
@@ -942,7 +1079,7 @@ function Article({ article }) {
           between the prose and any subsections. Most articles omit it. */}
       {article.body?.()}
       {article.subsections.map((s) => (
-        <section key={s.id} id={s.id} className="wiki__section">
+        <section key={s.id} id={s.id} className="wiki__section" tabIndex={-1}>
           <h2 className="wiki__h2">{s.heading}</h2>
           {s.infobox ? <Infobox {...s.infobox} /> : null}
           {s.render()}
@@ -953,9 +1090,10 @@ function Article({ article }) {
   )
 }
 
+const HOME_TITLE = document.title // index.html's
+
 export default function SimpleMode() {
-  const [active, setActive] = useState('main')
-  const [pending, setPending] = useState(null)
+  const { section: active, anchor } = useRoute()
   const [query, setQuery] = useState('')
   const [resultsOpen, setResultsOpen] = useState(false)
   // Sidebar visibility, toggled by the header hamburger the way Wikipedia's
@@ -977,21 +1115,25 @@ export default function SimpleMode() {
     if (searchOpen) searchInputRef.current?.focus()
   }, [searchOpen])
 
-  const go = (section, anchor = null) => {
-    setActive(section)
-    setPending(anchor)
-    setQuery('')
+  const closeSearch = () => {
     setResultsOpen(false)
+    setSearchOpen(false)
   }
 
-  // After a navigation commits, jump to the requested anchor or the top of the
-  // article. Runs on section change so switching also resets the scroll.
+  const article = ARTICLES[active] // none for 'main', which is MainPage
+  const heading = article?.subsections.find((s) => s.id === anchor)?.heading ?? article?.title
   useEffect(() => {
-    scrollToAnchor(pending)
-  }, [active, pending])
+    document.title = heading ? `${heading} - ${profile.name}` : HOME_TITLE
+  }, [heading])
 
-  const articles = useMemo(() => buildArticles(go), [])
-  const article = articles[active] // none for 'main', which is MainPage
+  // Runs before the browser follows an internal link: note the place being left,
+  // and handle a link to the address we're already at, which changes nothing.
+  const onClick = (e) => {
+    const a = e.target.closest('a[href^="#/"]')
+    if (!a) return
+    if (a.hash === window.location.hash) scrollToAnchor(anchor)
+    else saveScroll()
+  }
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -1007,6 +1149,7 @@ export default function SimpleMode() {
       data-text-size={appearance.text}
       data-width={appearance.width}
       data-color={resolvedColor}
+      onClick={onClick}
     >
       {/*
         Header replicating Wikipedia's Vector 2022 top bar structure:
@@ -1026,12 +1169,25 @@ export default function SimpleMode() {
           <MenuIcon />
         </button>
 
-        <button className="wiki__brand" type="button" onClick={() => go('main')}>
+        <a className="wiki__brand" href={hrefTo('main')}>
           <span className="wiki__brand-name">{profile.name}</span>
           <span className="wiki__brand-tag">engineering portfolio</span>
-        </button>
+        </a>
 
-        <div className="wiki__search" role="search">
+        {/* Enter or the button opens the first result. Clicks inside keep the focus
+            in the input, so it only closes when focus really leaves. */}
+        <form
+          className="wiki__search"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const first = e.currentTarget.querySelector('.wiki__result')
+            if (first) first.click()
+            else searchInputRef.current.focus()
+          }}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) closeSearch() }}
+          onKeyDown={(e) => { if (e.key === 'Escape') { setQuery(''); closeSearch() } }}
+        >
           <div className="wiki__search-field">
             <span className="wiki__search-icon"><SearchIcon /></span>
             <input
@@ -1043,20 +1199,12 @@ export default function SimpleMode() {
               value={query}
               onChange={(e) => { setQuery(e.target.value); setResultsOpen(true) }}
               onFocus={() => setResultsOpen(true)}
-              onBlur={() => setTimeout(() => { setResultsOpen(false); setSearchOpen(false) }, 150)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') { setQuery(''); setResultsOpen(false); setSearchOpen(false) }
-              }}
             />
           </div>
           <button
-            type="button"
+            type="submit"
             className="wiki__search-btn"
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              if (results.length) go(results[0].section, results[0].anchor)
-              else searchInputRef.current?.focus()
-            }}
           >
             Search
           </button>
@@ -1065,15 +1213,15 @@ export default function SimpleMode() {
               <ul className="wiki__results">
                 {results.map((r) => (
                   <li key={r.key}>
-                    <button
-                      type="button"
+                    <a
                       className="wiki__result"
+                      href={hrefTo(r.section, r.anchor)}
                       onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => go(r.section, r.anchor)}
+                      onClick={() => { setQuery(''); closeSearch() }}
                     >
                       <span className="wiki__result-label">{r.label}</span>{' '}
                       <span className="wiki__result-in">in {r.section}</span>
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -1083,7 +1231,7 @@ export default function SimpleMode() {
               </div>
             )
           )}
-        </div>
+        </form>
 
         {/* Icon-only search toggle, shown below the 1120px header breakpoint
             exactly where Wikipedia collapses its search box. */}
@@ -1118,14 +1266,13 @@ export default function SimpleMode() {
           <ul className="wiki__nav">
             {sections.map((s) => (
               <li key={s.id}>
-                <button
-                  type="button"
+                <a
                   className={`wiki__nav-link${active === s.id ? ' is-active' : ''}`}
                   aria-current={active === s.id ? 'page' : undefined}
-                  onClick={() => go(s.id)}
+                  href={hrefTo(s.id)}
                 >
                   {s.title}
-                </button>
+                </a>
               </li>
             ))}
           </ul>
@@ -1133,16 +1280,19 @@ export default function SimpleMode() {
         {article?.subsections.length > 1 ? (
           <nav aria-label="Contents">
             <p className="wiki__nav-head">Contents</p>
-            <Toc items={article.subsections} />
+            <Toc items={article.subsections} section={active} anchor={anchor} />
           </nav>
         ) : null}
       </div>
 
-      <main className="wiki__main">
-        {article ? <Article article={article} /> : <MainPage go={go} />}
+      <main className="wiki__main" tabIndex={-1}>
+        {article ? <Article article={article} section={active} anchor={anchor} /> : <MainPage />}
       </main>
 
+      <footer className="wiki__foot">This site was last updated on {__BUILD_DATE__}.</footer>
+
       {appearanceOpen && <AppearancePanel appearance={appearance} set={setAppearance} />}
+      <PagePreview />
     </div>
   )
 }

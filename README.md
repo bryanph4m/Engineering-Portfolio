@@ -220,6 +220,15 @@ encyclopedia articles. How it is put together:
   the `mainPage` export: a welcome strip, a Featured project, In the news, Did you
   know..., and Selected work, which is every other entry that has a photo. To feature a
   different project, change `mainPage.featured` to its id.
+- **Addresses.** Every article and section has a real URL: `#/projects`, then
+  `#/projects/navless`, where the last part is the entry's `id`. Changing an `id` breaks
+  links people have saved to it. `useRoute` in `SimpleMode.jsx` follows the address bar
+  and remembers how far down each visited page was scrolled, so Back, Forward and refresh
+  return to the same spot. The tab title follows the article.
+- **Page previews.** Hovering or tabbing to a link to a project or research entry shows
+  a card with its lead image and first sentence (`PagePreview`). Not on touch.
+- **The footer's date** is the day the site was built (`__BUILD_DATE__` in
+  `vite.config.js`).
 - **Figures.** An entry's `layout` picks how it is drawn: `thumb` (the default) floats
   beside the text, `wide` and `gallery` go under it. `plate: true` puts a drawing on a
   light background in both themes. Every image opens an expanded view that never goes
@@ -291,9 +300,10 @@ Notes:
   image travels with that section through pagination.
   `npm run check:projects` fails if a project is missing one of the five, if a
   listed photo isn't there, or if the Main Page points at an entry that isn't.
-- The one intentional exception: the `<title>`/`<meta description>` in
-  `index.html` are static HTML (they can't import JS) — update them by hand
-  if the name or tagline changes.
+- The one intentional exception: the `<title>`, `<meta description>` and link-preview
+  (`og:`) tags in `index.html` are static HTML (they can't import JS) — update them by
+  hand if the name, tagline, site address or preview photo changes. The Main Page's tab
+  title is that `<title>`.
 
 ## Content commands (Claude Code)
 

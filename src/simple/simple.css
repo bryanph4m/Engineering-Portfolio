@@ -61,17 +61,27 @@ html:has(.wiki) {
      Appearance panel sits in the right-hand margin, so on a wide screen opening
      it moves nothing, and on a narrower one it takes the room it needs. */
   display: grid;
-  grid-template-areas: 'top top top top' '. side main aside';
+  grid-template-areas: 'top top top top' '. side main aside' '. side foot aside';
   grid-template-columns:
     minmax(24px, 1fr) var(--wiki-side-w) minmax(0, var(--wiki-article-max))
     minmax(calc(var(--wiki-aside-w) + 24px), 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   min-height: 100vh;
   background: var(--wiki-bg);
   color: var(--wiki-text);
   font-family: var(--wiki-chrome-font);
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
+}
+
+/* One focus ring for everything the keyboard can reach. Sections and the article
+   only take focus so that tabbing carries on from where a link led. */
+.wiki :focus-visible {
+  outline: 2px solid var(--wiki-link);
+  outline-offset: 1px;
+}
+.wiki [tabindex='-1'] {
+  outline: none;
 }
 
 /* ---- top bar --------------------------------------------------------- */
@@ -125,13 +135,7 @@ html:has(.wiki) {
   align-items: flex-start;
   width: 140px; /* the wordmark + tagline images' exact bounding box */
   margin: 6px 0 6px 14px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
   color: var(--wiki-text);
-  text-align: left;
 }
 .wiki__brand-name {
   font-family: var(--wiki-serif);
@@ -273,18 +277,12 @@ html:has(.wiki) {
 }
 .wiki__result {
   display: block;
-  width: 100%;
   padding: 6px 12px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
   color: var(--wiki-text);
 }
 .wiki__result:hover,
 .wiki__result:focus-visible {
-  outline: none;
+  outline-offset: -2px; /* the list clips anything outside it */
   background: var(--wiki-panel);
 }
 .wiki__result-label {
@@ -316,7 +314,8 @@ html:has(.wiki) {
   align-self: start;
   max-height: calc(100vh - var(--wiki-top-h));
   overflow-y: auto;
-  padding: 26px 44px 24px 0;
+  margin-left: -4px; /* room for the links' focus ring, which overflow would clip */
+  padding: 26px 44px 24px 4px;
 }
 .wiki__nav-head {
   margin: 0 0 6px;
@@ -333,15 +332,9 @@ html:has(.wiki) {
 }
 .wiki__nav-link {
   display: block;
-  width: 100%;
   padding: 5px 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
   font-size: 14px;
   line-height: 1.4;
-  text-align: left;
   color: var(--wiki-link);
 }
 .wiki__nav-link:hover {
@@ -355,7 +348,14 @@ html:has(.wiki) {
 .wiki__main {
   grid-area: main;
   container-type: inline-size; /* for the figures' @container rule */
-  padding: 22px 0 80px;
+  padding: 22px 0 48px;
+}
+.wiki__foot {
+  grid-area: foot;
+  padding: 12px 0 32px;
+  border-top: 1px solid var(--wiki-border-light);
+  font-size: 13px;
+  color: var(--wiki-muted);
 }
 .wiki__article {
   font-size: var(--wiki-article-size);
@@ -663,10 +663,6 @@ html:has(.wiki) {
 .wiki__slide-nav button:hover {
   border-color: var(--wiki-link);
 }
-.wiki__slide-nav button:focus-visible {
-  outline: 1px solid var(--wiki-link);
-  outline-offset: 1px;
-}
 /* Placeholder shown until the image file is dropped in (or if it fails). */
 .wiki__figure-ph {
   display: flex;
@@ -709,10 +705,6 @@ html:has(.wiki) {
 .wiki__figure-zoom:hover .wiki__figure-img,
 .wiki__figure-zoom:hover .wiki__figure-ph {
   opacity: 0.85;
-}
-.wiki__figure-zoom:focus-visible {
-  outline: 2px solid var(--wiki-link);
-  outline-offset: 1px;
 }
 
 .wiki__figure-cap {
@@ -818,7 +810,6 @@ html:has(.wiki__lightbox) {
 }
 .wiki__lightbox-arrow:focus-visible,
 .wiki__lightbox-foot button:focus-visible {
-  outline: 2px solid var(--wiki-link);
   outline-offset: -2px;
 }
 .wiki__figure-title {
@@ -899,7 +890,7 @@ html:has(.wiki__lightbox) {
 .wiki__mp-box .wiki__list li {
   margin: 0 0 6px;
 }
-.wiki__mp-photo-link {
+.wiki__mp-box--featured > a {
   display: flex;
   flex: 1 1 260px;
   margin: 12px 12px 0;
@@ -932,6 +923,9 @@ html:has(.wiki__lightbox) {
   font-size: 0.9333em;
   line-height: 1.35;
 }
+.wiki__mp-gallery a {
+  display: block;
+}
 .wiki__mp-thumb {
   display: block;
   margin-bottom: 5px;
@@ -951,6 +945,40 @@ html:has(.wiki__lightbox) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'welcome' 'featured' 'news' 'dyk' 'work';
   }
+}
+
+/* ---- page previews --------------------------------------------------- */
+/* Placed in page coordinates by PagePreview, so it scrolls with its link. */
+.wiki__preview {
+  position: absolute;
+  z-index: 11;
+  width: 320px; /* PREVIEW_W in SimpleMode.jsx */
+  max-width: calc(100vw - 16px);
+  border: 1px solid var(--wiki-border);
+  background: var(--wiki-bg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.wiki__preview-photo {
+  display: block;
+  height: 180px;
+}
+.wiki__preview-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki__preview-photo.wiki__plate img {
+  object-fit: contain;
+}
+.wiki__preview p {
+  padding: 10px 14px 12px;
+}
+.wiki__preview :is(strong, span) {
+  display: block;
+}
+.wiki__preview p span::first-letter {
+  text-transform: uppercase;
 }
 
 /* ---- Contents -------------------------------------------------------- */
@@ -1007,10 +1035,6 @@ html:has(.wiki__lightbox) {
 .wiki__section a:hover,
 .wiki__lead a:hover {
   text-decoration: underline;
-}
-.wiki-link:focus-visible {
-  outline: 1px solid var(--wiki-link);
-  outline-offset: 1px;
 }
 
 /* ---- inline booking widget (Contact article) -------------------------- */
@@ -1347,9 +1371,9 @@ html:has(.wiki__lightbox) {
      than docking beside it. Both rows collapse to nothing when closed, since
      neither element is rendered then. */
   .wiki {
-    grid-template-areas: 'top' 'side' 'aside' 'main';
+    grid-template-areas: 'top' 'side' 'aside' 'main' 'foot';
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr auto;
   }
   .wiki__side,
   .wiki__appearance {
@@ -1359,7 +1383,10 @@ html:has(.wiki__lightbox) {
     border-bottom: 1px solid var(--wiki-border-light);
   }
   .wiki__main {
-    padding: 14px clamp(16px, 4vw, 24px) 60px;
+    padding: 14px clamp(16px, 4vw, 24px) 40px;
+  }
+  .wiki__foot {
+    padding-inline: clamp(16px, 4vw, 24px);
   }
   .wiki__appearance-inner {
     padding: 10px 12px 14px;
@@ -1379,18 +1406,16 @@ html:has(.wiki__lightbox) {
     margin-bottom: 6px;
   }
   .wiki__side {
-    padding: 8px 12px;
+    margin-left: 0;
+    padding: 2px clamp(16px, 4vw, 24px);
   }
   .wiki__nav {
     display: flex;
-    flex-wrap: wrap;
-    gap: 2px 4px;
+    gap: 24px;
     margin-bottom: 0;
   }
   .wiki__nav-link {
-    padding: 4px 10px;
-    border: 1px solid var(--wiki-border-light);
-    border-radius: 2px;
+    padding: 10px 0;
   }
   .wiki__nav-head,
   .wiki__side .wiki__toc-list {
@@ -1437,6 +1462,14 @@ html:has(.wiki__lightbox) {
   /* The tagline is the first thing to go: the article title says where you
      are, so this line is pure decoration at this width. */
   .wiki__brand-tag {
+    display: none;
+  }
+  /* One row of five: the wordmark right above already leads to the Main Page. */
+  .wiki__nav {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .wiki__nav li:first-child {
     display: none;
   }
   .wiki__top-links {

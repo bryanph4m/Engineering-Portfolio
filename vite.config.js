@@ -28,7 +28,13 @@ function photoSizes() {
 
 export default defineConfig({
   plugins: [react()],
-  define: { __PHOTO_SIZES__: JSON.stringify(photoSizes()) },
+  define: {
+    __PHOTO_SIZES__: JSON.stringify(photoSizes()),
+    // The footer's "last updated" date. Vercel builds in UTC, so name the zone.
+    __BUILD_DATE__: JSON.stringify(
+      new Date().toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'America/Los_Angeles' }),
+    ),
+  },
   server: {
     // 5174: this working copy's own dev port — deliberately NOT 5173, which
     // the previous (now retired) local instance used.
