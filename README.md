@@ -184,9 +184,8 @@ rather than waiting for a fallback the browser will never trigger.
 
 ## The simple / Wikipedia mode
 
-The flat recruiter view (`src/simple/`) reads the same shared content and
-reformats it as encyclopedia articles. Two things there are simple-mode-only by
-design, and neither can reach the desk:
+The site (`src/simple/`) reads the shared content and reformats it as
+encyclopedia articles. How it is put together:
 
 - **The Resume article is the PDF itself.** Rather than re-typing the resume as
   prose, the article embeds `public/assets/Bryan-Pham-Resume.pdf` inline in an
@@ -200,10 +199,18 @@ design, and neither can reach the desk:
   **Color** (light/dark/automatic). Settings apply immediately and persist in
   `localStorage` under `wiki:appearance`. `automatic` is resolved against
   `prefers-color-scheme` in JS, so the DOM always carries a concrete light/dark.
-  All three ride `data-` attributes on the `.wiki` root and every rule that reads
-  them is a `.wiki[data-…]` selector in `simple.css` — which ships only in the
-  lazily-loaded simple-mode chunk. Nothing touches `<html>`, `<body>`, or any
-  global state, so the desk's styling is untouched either way.
+  All three ride `data-` attributes on the `.wiki` root, read by one rule per
+  value in `simple.css`. Dark re-points the `--wiki-*` colour tokens on `<html>`
+  (`:root:has(.wiki[data-color='dark'])`), because the page itself scrolls and its
+  scrollbar and overscroll area need the theme too.
+- **Layout.** The document is the scroll container. The header, the site nav and
+  the article's Contents (in the sidebar, with the current section in bold) are
+  sticky; below 800px, or when the hamburger closes the sidebar, Contents becomes
+  a collapsed box in the article. The sidebar (220px) and article (880px) are
+  centred as one group, and text stops at 40rem so lines stay under 95 characters.
+- **Type.** Body text is the system sans stack; only h1, h2 and the wordmark are
+  serif, in self-hosted Libertinus Serif 400 (`@fontsource/libertinus-serif`,
+  latin subset).
 
 ## Project layout
 

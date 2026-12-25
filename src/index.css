@@ -38,14 +38,10 @@
 
 html, body, #root {
   margin: 0;
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
   /* The simple view is what loads first, so the page's base colour is its
      paper, not the desk's. This is the colour of the gap between the browser
      painting the HTML and React mounting — anything that is not the view's own
-     background shows there as a flash. The desk paints its own ground on
-     `.desk-mode` below, so it is unaffected. */
+     background shows there as a flash. The document itself scrolls. */
   background: #ffffff;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -60,8 +56,6 @@ html, body, #root {
 @media (prefers-color-scheme: dark) {
   html, body, #root { background: #101418; } /* simple.css --wiki-bg, dark */
 }
-
-.app-root { position: fixed; inset: 0; }
 
 /* The Canvas fills everything; DOM chrome floats above it. */
 .scene-canvas { position: fixed !important; inset: 0; touch-action: none; }

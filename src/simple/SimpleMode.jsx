@@ -1,19 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   profile, projects, research, resume, contact, sections, disciplineLabels,
 } from '../content/portfolio'
 import { IS_MOBILE } from '../lib/quality'
 import ContactBooking from './ContactBooking'
+import '@fontsource/libertinus-serif/latin-400.css'
 import './simple.css'
 
 /**
- * Simple / recruiter mode — the flat, Wikipedia-style reading view.
+ * The whole site: a flat, Wikipedia-style reading view.
  *
- * It reads the exact same content as the desk scene (src/content/portfolio.js)
- * and reformats it as encyclopedia-style articles: a left nav of sections, a
- * serif article column, a collapsible Contents box, underlined headers and
- * plain blue hyperlinks. No Three.js, no canvas — this whole tree is a few KB
- * of DOM, and App only ever loads it when the visitor picks this mode.
+ * It renders src/content/portfolio.js as encyclopedia-style articles: a left
+ * column with the site nav and the article's Contents, a sans-serif article with
+ * serif h1/h2, underlined headers and plain blue hyperlinks. The page itself
+ * scrolls; the header and the left column are sticky.
  */
 
 /** "a, b, and c" for prose. */
@@ -512,8 +512,11 @@ const SEARCH_INDEX = [
   },
 ].map((e, i) => ({ ...e, key: i, haystack: `${e.label} ${e.text}`.toLowerCase() }))
 
+// Instant, like Wikipedia. The offset under the sticky header is
+// `scroll-padding-top` in simple.css.
 function scrollToAnchor(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  else window.scrollTo(0, 0)
 }
 
 /* ------------------------------------------------------------------ */
@@ -523,13 +526,9 @@ function scrollToAnchor(id) {
  * Wikipedia's Appearance panel: text size, content width, and colour mode,
  * applied live and remembered across reloads.
  *
- * Everything here is scoped to the simple mode and cannot reach the desk:
- * the settings are applied as data attributes on the `.wiki` root element and
- * every rule that reads them is a `.wiki[data-…]` selector in simple.css, which
- * only ships in the lazily-loaded simple-mode chunk. Nothing touches <html>,
- * <body>, or any global state, so the 3D scene's styling is untouched whether or
- * not a visitor has ever opened this panel. (App.jsx hard-forks the two modes,
- * so `.wiki` doesn't even exist while the desk is mounted.)
+ * The settings are data attributes on the `.wiki` root, and simple.css has one
+ * rule per value. Dark mode re-points the colour tokens on <html>, because the
+ * page itself scrolls and its scrollbar and overscroll need the theme too.
  */
 const APPEARANCE_KEY = 'wiki:appearance'
 const APPEARANCE_DEFAULTS = { text: 'standard', width: 'standard', color: 'automatic' }
@@ -654,46 +653,77 @@ function SearchIcon() {
   )
 }
 
-/**
- * Live clock in the slot Wikipedia gives its Donate / Create account / Log in
- * cluster. Isolated component so the 1 s tick only re-renders this <time>,
- * never the article tree.
- */
-function HeaderClock() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(id)
-  }, [])
+/** Quiet links in the slot Wikipedia gives its Donate / Create account / Log in
+ *  cluster. Resume is first because phones keep only that one. */
+function TopLinks() {
+  const links = [{ kind: 'Resume', href: resume.pdf }, ...[...contact.links].reverse()]
   return (
-    <time className="wiki__clock" dateTime={now.toISOString()}>
-      <span className="wiki__clock-date">
-        {now.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}
-        {' · '}
-      </span>
-      {now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
-    </time>
+    <nav className="wiki__top-links" aria-label="Resume and profiles">
+      {links.map((l) => (
+        <a
+          key={l.kind}
+          className="wiki-link"
+          href={l.href}
+          target={l.href.startsWith('mailto:') ? undefined : '_blank'}
+          rel="noopener noreferrer"
+        >
+          {l.kind}
+        </a>
+      ))}
+    </nav>
   )
 }
 
+/**
+ * The article's Contents, with the section being read marked as current. The
+ * state lives here so scrolling re-renders this list and nothing else.
+ */
 function Toc({ items }) {
-  if (items.length < 2) return null
+  const [current, setCurrent] = useState(null) // null = above the first section
+  const clicked = useRef(null)
+  const update = useCallback(() => {
+    const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+    if (atEnd) {
+      // The last sections may be too short to reach the top of the window, so
+      // position can't tell them apart: trust the link that was clicked.
+      setCurrent(clicked.current ?? (window.scrollY > 0 ? items.at(-1).id : null))
+      return
+    }
+    clicked.current = null
+    const line = window.scrollY > 0 ? window.innerHeight / 4 : 0
+    setCurrent(items.findLast((it) =>
+      document.getElementById(it.id)?.getBoundingClientRect().top <= line)?.id ?? null)
+  }, [items])
+  useEffect(() => {
+    clicked.current = null
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [update])
+
   return (
-    <details className="wiki__toc" open>
-      <summary className="wiki__toc-title">Contents</summary>
-      <ol className="wiki__toc-list">
-        {items.map((it, i) => (
-          <li key={it.id}>
-            <a
-              href={`#${it.id}`}
-              onClick={(e) => { e.preventDefault(); scrollToAnchor(it.id) }}
-            >
-              <span className="wiki__toc-num">{i + 1}</span>{it.heading}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </details>
+    <ul className="wiki__toc-list">
+      {[{ id: null, heading: '(Top)' }, ...items].map((it) => (
+        <li key={it.heading}>
+          <a
+            href={`#${it.id ?? ''}`}
+            aria-current={current === it.id ? 'true' : undefined}
+            onClick={(e) => {
+              e.preventDefault()
+              scrollToAnchor(it.id)
+              clicked.current = it.id
+              update()
+            }}
+          >
+            {it.heading}
+          </a>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -701,7 +731,12 @@ function Article({ article }) {
   return (
     <article className="wiki__article">
       <h1 className="wiki__title">{article.title}</h1>
-      <Toc items={article.subsections} />
+      {article.subsections.length > 1 ? (
+        <details className="wiki__toc-box">
+          <summary>Contents</summary>
+          <Toc items={article.subsections} />
+        </details>
+      ) : null}
       {/* Article-level figures float beside the intro (simple mode only). */}
       <Figures photos={article.photos} />
       <div className="wiki__lead">{article.lead}</div>
@@ -727,7 +762,7 @@ function Article({ article }) {
   )
 }
 
-export default function SimpleMode({ onExit }) {
+export default function SimpleMode() {
   const [active, setActive] = useState('about')
   const [pending, setPending] = useState(null)
   const [query, setQuery] = useState('')
@@ -744,7 +779,6 @@ export default function SimpleMode({ onExit }) {
   // Appearance panel: closed until the header toggle opens it, like Wikipedia's.
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const { appearance, set: setAppearance, resolvedColor } = useAppearance()
-  const mainRef = useRef(null)
   const searchInputRef = useRef(null)
 
   // Focus the input when the collapsed (mobile) search expands.
@@ -762,16 +796,7 @@ export default function SimpleMode({ onExit }) {
   // After a navigation commits, jump to the requested anchor or the top of the
   // article. Runs on section change so switching also resets the scroll.
   useEffect(() => {
-    const main = mainRef.current
-    if (!main) return
-    if (pending) {
-      const el = document.getElementById(pending)
-      if (el) {
-        el.scrollIntoView({ block: 'start' })
-        return
-      }
-    }
-    main.scrollTo({ top: 0 })
+    scrollToAnchor(pending)
   }, [active, pending])
 
   const articles = useMemo(() => buildArticles(go), [])
@@ -796,7 +821,7 @@ export default function SimpleMode({ onExit }) {
         Header replicating Wikipedia's Vector 2022 top bar structure:
         [hamburger][wordmark + tagline][search input + Search button] ... [right slot]
         with the branding swapped for this portfolio and the Donate/Create
-        account/Log in cluster replaced by a live clock.
+        account/Log in cluster replaced by the resume and profile links.
       */}
       <header className="wiki__top">
         <button
@@ -881,7 +906,7 @@ export default function SimpleMode({ onExit }) {
         </button>
 
         {/* Appearance toggle, in Wikipedia's slot: the last control before the
-            top-right cluster (here the clock). Shows and hides the docked panel. */}
+            top-right cluster. Shows and hides the docked panel. */}
         <button
           type="button"
           className="wiki__appearance-toggle"
@@ -893,34 +918,37 @@ export default function SimpleMode({ onExit }) {
           <AppearanceIcon />
         </button>
 
-        <HeaderClock />
+        <TopLinks />
       </header>
 
-      <nav className="wiki__side" aria-label="Sections">
-        <p className="wiki__nav-head">Contents</p>
-        <ul className="wiki__nav">
-          {sections.map((s) => (
-            <li key={s.id}>
-              <button
-                type="button"
-                className={`wiki__nav-link${active === s.id ? ' is-active' : ''}`}
-                aria-current={active === s.id ? 'page' : undefined}
-                onClick={() => go(s.id)}
-              >
-                {s.title}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="wiki__side-foot">
-          {onExit && (
-            <a className="wiki-link" onClick={onExit}>← Back to start</a>
-          )}
-        </div>
-      </nav>
+      <div className="wiki__side">
+        <nav aria-label="Site">
+          <p className="wiki__nav-head">Navigation</p>
+          <ul className="wiki__nav">
+            {sections.map((s) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  className={`wiki__nav-link${active === s.id ? ' is-active' : ''}`}
+                  aria-current={active === s.id ? 'page' : undefined}
+                  onClick={() => go(s.id)}
+                >
+                  {s.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {article.subsections.length > 1 ? (
+          <nav aria-label="Contents">
+            <p className="wiki__nav-head">Contents</p>
+            <Toc items={article.subsections} />
+          </nav>
+        ) : null}
+      </div>
 
-      <main className="wiki__main" ref={mainRef}>
-        {article && <Article article={article} />}
+      <main className="wiki__main">
+        <Article article={article} />
       </main>
 
       {appearanceOpen && <AppearancePanel appearance={appearance} set={setAppearance} />}

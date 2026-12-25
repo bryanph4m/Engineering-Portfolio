@@ -1,15 +1,17 @@
 /* ------------------------------------------------------------------ */
-/* Simple / recruiter mode — a Wikipedia-style reference view.         */
+/* The portfolio's Wikipedia-style view.                               */
 /* Text-first, no 3D, no heavy animation. Built off Wikipedia's actual */
-/* UI conventions: slim top bar + search, a plain left nav, a serif    */
-/* article column, a collapsible Contents box, underlined section      */
-/* headers, and standard blue hyperlinks.                              */
+/* UI conventions: a sticky top bar with search, a plain left column   */
+/* holding the site nav and the article's Contents, body text in       */
+/* sans-serif with h1/h2 in serif, underlined section headers, and     */
+/* standard blue hyperlinks.                                           */
 /* ------------------------------------------------------------------ */
-/* Every colour below is a token rather than a literal, because the Appearance  */
-/* panel's dark mode is implemented by re-pointing these same variables on      */
-/* `.wiki[data-color='dark']` (see "appearance" further down). A hardcoded hex  */
-/* anywhere in this file is a spot that would stay light-mode in the dark theme.*/
-.wiki {
+/* Every colour below is a token rather than a literal, because dark mode is    */
+/* implemented by re-pointing these same variables (see "appearance" further    */
+/* down). A hardcoded hex anywhere in this file is a spot that would stay       */
+/* light-mode in the dark theme. They sit on :root, not .wiki, because the page */
+/* itself scrolls, so <html> needs the theme's background and scrollbar too.    */
+:root {
   --wiki-border: #a2a9b1;
   --wiki-border-light: #c8ccd1;
   --wiki-bg: #ffffff;
@@ -17,32 +19,51 @@
   --wiki-text: #202122;
   --wiki-muted: #54595d;
   --wiki-link: #3366cc;
-  --wiki-link-visited: #795cb2;
   --wiki-icon: #404244; /* quiet header glyphs (hamburger, search, appearance) */
   --wiki-hover: #eaecf0;
   --wiki-active: #dadde3;
-  --wiki-rule: #eaecf0; /* hairline between nav rows */
   --wiki-input-border: #72777d;
-  --wiki-error: #b3563f; /* booking-form error text — same rust accent as the desk calendar's circled day */
+  --wiki-error: #b3563f; /* booking-form error text, a rust accent */
   --wiki-ph-a: #eeeeee; /* photo-placeholder hatching */
   --wiki-ph-b: #f4f4f4;
-  --wiki-chrome-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --wiki-serif: Georgia, 'Times New Roman', 'Linux Libertine', serif;
+}
+html:has(.wiki) {
+  background: var(--wiki-bg);
+  /* Anchors and keyboard focus stop below the sticky header, not under it. */
+  scroll-padding-top: calc(var(--wiki-top-h) + 16px);
+  --wiki-top-h: 66px;
+}
 
-  /* Layout knobs the Appearance panel and the hamburger drive. Keeping the two
-     collapsible columns as variables means the grid template is declared once
-     here instead of once per open/closed combination. */
-  --wiki-side-w: 210px;
+.wiki {
+  --wiki-chrome-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* h1, h2 and the wordmark only, as on Wikipedia. Libertinus is the maintained
+     fork of Linux Libertine, self-hosted (imported in SimpleMode.jsx). */
+  --wiki-serif: 'Libertinus Serif', 'Linux Libertine', Georgia, 'Times New Roman', serif;
+
+  /* Layout knobs the Appearance panel and the hamburger drive. The two side
+     columns carry their own 44px gutter, so a closed one collapses to nothing. */
+  --wiki-side-w: 264px;
   --wiki-aside-w: 0px;
   --wiki-article-size: 16px;
-  --wiki-article-max: 860px;
+  --wiki-article-max: 880px;
+  /* 40rem at the standard text size: 85-95 characters. Tied to the text size so
+     small and large keep the same characters per line. */
+  --wiki-measure: calc(40 * var(--wiki-article-size));
+  /* Sidebar + article: what the header lines up with. It ignores the hamburger
+     and the Appearance panel, so the header's own buttons never move. */
+  --wiki-page-max: 1144px;
 
-  position: absolute;
-  inset: 0;
+  /* The page scrolls, not a column inside it. The outer 1fr tracks centre the
+     sidebar and article as one group; the header spans everything. The
+     Appearance panel sits in the right-hand margin, so on a wide screen opening
+     it moves nothing, and on a narrower one it takes the room it needs. */
   display: grid;
-  grid-template-areas: 'top top top' 'side main aside';
-  grid-template-columns: var(--wiki-side-w) minmax(0, 1fr) var(--wiki-aside-w);
+  grid-template-areas: 'top top top top' '. side main aside';
+  grid-template-columns:
+    minmax(24px, 1fr) var(--wiki-side-w) minmax(0, var(--wiki-article-max))
+    minmax(calc(var(--wiki-aside-w) + 24px), 1fr);
   grid-template-rows: auto 1fr;
+  min-height: 100vh;
   background: var(--wiki-bg);
   color: var(--wiki-text);
   font-family: var(--wiki-chrome-font);
@@ -52,19 +73,22 @@
 
 /* ---- top bar --------------------------------------------------------- */
 /* Metrics measured off the live Vector 2022 header (en.wikipedia.org,     */
-/* 1280×800): bar 66px tall, padding 8px 44px, no bottom border; 32×32     */
-/* quiet hamburger with a 20×20 icon pulled 6px flush-left; a 140×38 logo  */
-/* block (22px wordmark + 5px gap + 11px tagline, margin 6px 0); a 32px   */
-/* search input (padding 4px 8px 4px 34px, border #72777d) with an        */
-/* attached bold "Search" button; and a 14px right-aligned link cluster — */
-/* here swapped for the live clock.                                       */
+/* 1280×800): bar 66px tall; 32×32 quiet hamburger with a 20×20 icon       */
+/* pulled 6px flush-left; a 140×38 logo block (22px wordmark + 5px gap +   */
+/* 11px tagline, margin 6px 0); a 32px search input (padding 4px 8px 4px   */
+/* 34px, border #72777d) with an attached bold "Search" button; and a 14px */
+/* right-aligned link cluster.                                             */
 .wiki__top {
   grid-area: top;
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  height: 66px;
-  padding: 8px 44px;
+  height: var(--wiki-top-h);
+  padding: 8px max(24px, (100% - var(--wiki-page-max)) / 2);
+  border-bottom: 1px solid var(--wiki-border-light);
   background: var(--wiki-bg);
 }
 .wiki__menu {
@@ -74,7 +98,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  margin-left: -6px; /* Vector's flush-left: the *icon* edge sits on the 44px gutter */
+  margin-left: -6px; /* Vector's flush-left: the *icon* edge sits on the page edge */
   padding: 0;
   border: 0;
   border-radius: 2px;
@@ -107,7 +131,7 @@
   text-align: left;
 }
 .wiki__brand-name {
-  font-family: 'Linux Libertine', 'Hoefler Text', Georgia, 'Times New Roman', serif;
+  font-family: var(--wiki-serif);
   font-size: 22px;
   line-height: 22px;
   white-space: nowrap;
@@ -115,7 +139,7 @@
 .wiki__brand-tag {
   height: 11px;
   margin-top: 5px;
-  font-family: 'Linux Libertine', 'Hoefler Text', Georgia, 'Times New Roman', serif;
+  font-family: var(--wiki-serif);
   font-size: 12px;
   line-height: 11px;
   letter-spacing: 0.2px;
@@ -129,7 +153,7 @@
   flex: 0 1 475px; /* 404px input + 71px attached button, shrinkable */
   min-width: 0;
   height: 32px;
-  margin-left: 42px;
+  margin-left: 84px; /* lines the box up with the article's left edge */
 }
 .wiki__search-field {
   position: relative;
@@ -163,6 +187,9 @@
   color: var(--wiki-text);
   background: var(--wiki-bg);
 }
+.wiki__search-input::placeholder {
+  color: var(--wiki-muted);
+}
 .wiki__search-input:focus {
   outline: none;
   border-color: var(--wiki-link);
@@ -188,8 +215,8 @@
   display: none; /* icon-only search entry point, compact widths only */
 }
 /* Appearance toggle: the last control before the top-right cluster, which is
-   where Vector 2022 puts it. It owns the flex `auto` margin (the clock used to),
-   so it and the clock travel together against the right gutter. */
+   where Vector 2022 puts it. It owns the flex `auto` margin, so it and the links
+   travel together against the right edge. */
 .wiki__appearance-toggle {
   flex: none;
   display: inline-flex;
@@ -218,11 +245,11 @@
 .wiki__appearance-toggle svg {
   display: block;
 }
-.wiki__clock {
-  margin-left: 12px;
+.wiki__top-links {
+  display: flex;
+  gap: 16px;
+  margin-left: 14px;
   font-size: 14px;
-  color: var(--wiki-text);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .wiki__results {
@@ -278,39 +305,39 @@
   display: none;
 }
 
-/* ---- left sidebar ---------------------------------------------------- */
+/* ---- left sidebar: site nav, then the article's Contents ------------- */
 .wiki__side {
   grid-area: side;
+  position: sticky;
+  top: var(--wiki-top-h);
+  align-self: start;
+  max-height: calc(100vh - var(--wiki-top-h));
   overflow-y: auto;
-  padding: 16px 10px 24px;
-  border-right: 1px solid var(--wiki-border-light);
-  background: var(--wiki-bg);
+  padding: 26px 44px 24px 0;
 }
 .wiki__nav-head {
-  padding: 0 8px 6px;
   margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--wiki-muted);
+  padding-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--wiki-text);
   border-bottom: 1px solid var(--wiki-border-light);
 }
 .wiki__nav {
   list-style: none;
-  margin: 0 0 20px;
+  margin: 0 0 26px;
   padding: 0;
-}
-.wiki__nav li + li {
-  border-top: 1px solid var(--wiki-rule);
 }
 .wiki__nav-link {
   display: block;
   width: 100%;
-  padding: 6px 8px;
+  padding: 5px 0;
   border: 0;
   background: none;
   cursor: pointer;
   font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
   text-align: left;
   color: var(--wiki-link);
 }
@@ -319,40 +346,31 @@
 }
 .wiki__nav-link.is-active {
   color: var(--wiki-text);
-  font-weight: 600;
-  cursor: default;
+  font-weight: 700;
 }
-.wiki__nav-link.is-active:hover {
-  text-decoration: none;
-}
-.wiki__side-foot {
-  padding: 0 8px;
-}
-.wiki__side-foot .wiki-link {
-  display: inline-block;
-  margin-bottom: 8px;
-  font-size: 13px;
-}
-
 /* ---- main article column -------------------------------------------- */
 .wiki__main {
   grid-area: main;
-  overflow-y: auto;
-  padding: 22px clamp(16px, 4vw, 44px) 80px;
+  min-width: 0;
+  padding: 22px 0 80px;
 }
 .wiki__article {
-  max-width: var(--wiki-article-max);
-  font-family: var(--wiki-serif);
   font-size: var(--wiki-article-size);
   line-height: 1.6;
   color: var(--wiki-text);
 }
+/* Text stops at a readable measure; heading rules and wide blocks don't. */
+.wiki__article :is(p, ul, blockquote) {
+  max-width: var(--wiki-measure);
+}
+/* Heading sizes are in em so the Appearance panel's text size scales them:
+   34 / 27 / 17px at the standard 16px. */
 .wiki__title {
   margin: 0 0 4px;
   padding-bottom: 4px;
   font-family: var(--wiki-serif);
   font-weight: normal;
-  font-size: clamp(24px, 4vw, 30px);
+  font-size: 2.125em;
   line-height: 1.25;
   border-bottom: 1px solid var(--wiki-border);
 }
@@ -362,30 +380,30 @@
 .wiki__lead p {
   margin: 0 0 10px;
 }
-/* Longer-form article body shown after the lead (simple mode only). */
+/* Longer-form article body shown after the lead. */
 .wiki__extended {
   margin: 0 0 6px;
 }
 .wiki__extended p {
   margin: 0 0 12px;
 }
+/* flow-root: beside a float the rule stops at the float's margin instead of
+   running underneath it. */
 .wiki__h2 {
-  clear: none;
-  margin: 26px 0 10px;
-  padding-bottom: 3px;
+  display: flow-root;
+  margin: 40px 0 12px;
+  padding-bottom: 2px;
   font-family: var(--wiki-serif);
   font-weight: normal;
-  font-size: 22px;
+  font-size: 1.6875em;
   line-height: 1.3;
   border-bottom: 1px solid var(--wiki-border);
 }
 .wiki__h3 {
-  clear: none;
-  margin: 18px 0 8px;
-  font-family: var(--wiki-serif);
-  font-weight: normal;
-  font-size: 18px;
-  line-height: 1.3;
+  margin: 22px 0 6px;
+  font-weight: 700;
+  font-size: 1.0625em;
+  line-height: 1.4;
 }
 /* A section ends below its own figures, so floats never drift into the next
    section or past the article. A project detail block or research sheet holds
@@ -407,6 +425,7 @@
   font-style: italic;
 }
 .wiki__list {
+  list-style: disc; /* Tailwind's preflight strips it */
   margin: 0 0 14px;
   padding-left: 24px;
 }
@@ -684,52 +703,46 @@
   color: var(--wiki-muted);
 }
 
-/* ---- Contents box (collapsible, floated like Wikipedia's) ----------- */
-.wiki__toc {
-  float: right;
-  width: 240px;
-  max-width: 46%;
-  margin: 4px 0 14px 22px;
-  padding: 8px 14px 10px;
-  border: 1px solid var(--wiki-border);
-  background: var(--wiki-panel);
-  font-family: var(--wiki-chrome-font);
-  font-size: 14px;
-}
-.wiki__toc-title {
-  cursor: pointer;
-  font-weight: 700;
-  list-style: none;
-  padding: 2px 0;
-}
-.wiki__toc-title::-webkit-details-marker {
-  display: none;
-}
-.wiki__toc-title::before {
-  content: '▾ ';
-  font-size: 11px;
-  color: var(--wiki-muted);
-}
-.wiki__toc:not([open]) .wiki__toc-title::before {
-  content: '▸ ';
-}
+/* ---- Contents -------------------------------------------------------- */
+/* The same list twice: in the sidebar with the current section in bold, and as
+   a collapsed box in the article for when there is no sidebar (narrow screens,
+   or the hamburger has closed it). */
 .wiki__toc-list {
-  margin: 6px 0 0;
-  padding-left: 20px;
-}
-.wiki__toc-list li {
-  margin: 3px 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .wiki__toc-list a {
+  display: block;
+  padding: 5px 0;
   color: var(--wiki-link);
   text-decoration: none;
 }
 .wiki__toc-list a:hover {
   text-decoration: underline;
 }
-.wiki__toc-num {
-  color: var(--wiki-muted);
-  margin-right: 4px;
+.wiki__toc-list a[aria-current] {
+  color: var(--wiki-text);
+  font-weight: 700;
+}
+.wiki__toc-box {
+  display: none;
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px 0;
+  padding: 6px 14px;
+  border: 1px solid var(--wiki-border);
+  background: var(--wiki-panel);
+  font-size: 14px;
+}
+.wiki--nav-closed .wiki__toc-box {
+  display: block;
+}
+.wiki__toc-box summary {
+  cursor: pointer;
+  font-weight: 700;
 }
 
 /* ---- plain internal + external links -------------------------------- */
@@ -768,7 +781,6 @@
   justify-content: center;
   gap: 14px;
   margin-bottom: 8px;
-  font-family: var(--wiki-serif);
   font-size: 16px;
 }
 .wiki__booking-nav button {
@@ -921,24 +933,26 @@
   margin: 0;
 }
 
-/* ---- appearance panel (simple mode only) ---------------------------- */
+/* ---- appearance panel ------------------------------------------------ */
 /* Wikipedia's Appearance menu: a panel docked on the far side of the article,  */
-/* shown and hidden by the header toggle. Opening it just widens the grid's     */
-/* third column, so the article reflows beside the panel instead of being       */
-/* overlapped by it. Every setting below is applied via a `data-` attribute on  */
-/* the `.wiki` root — see the `data-text-size` / `data-width` / `data-color`    */
-/* rules underneath — which is what keeps all of this off the desk mode.        */
+/* shown and hidden by the header toggle. The article reflows beside it instead */
+/* of being overlapped by it (see the grid at the top of this file). Every      */
+/* setting is a `data-` attribute on the `.wiki` root: see the                  */
+/* `data-text-size` / `data-width` / `data-color` rules underneath.             */
 .wiki--appearance-open {
-  --wiki-aside-w: 248px;
+  --wiki-aside-w: 244px;
 }
 .wiki__appearance {
   grid-area: aside;
+  width: var(--wiki-aside-w);
+  position: sticky;
+  top: var(--wiki-top-h);
+  align-self: start;
+  max-height: calc(100vh - var(--wiki-top-h));
   overflow-y: auto;
-  border-left: 1px solid var(--wiki-border-light);
-  background: var(--wiki-bg);
 }
 .wiki__appearance-inner {
-  padding: 20px 16px 24px;
+  padding: 26px 0 24px 44px;
 }
 .wiki__appearance-title {
   margin: 0 0 12px;
@@ -984,28 +998,28 @@
   --wiki-article-size: 18px;
 }
 
-/* Width — 'wide' lets the article column fill the space it's given. */
+/* Width — 'wide' lets the article, its text and the header fill the window. */
 .wiki[data-width='wide'] {
-  --wiki-article-max: none;
+  --wiki-article-max: 100vw;
+  --wiki-measure: none;
+  --wiki-page-max: 100%;
 }
 
 /* Colour — dark re-points the tokens declared at the top of this file. The
    attribute always carries a resolved light/dark (never 'automatic'): the
    'Automatic' setting is resolved against prefers-color-scheme in JS, so there
    is exactly one place a theme is decided. */
-.wiki[data-color='dark'] {
+:root:has(.wiki[data-color='dark']) {
   --wiki-border: #54595d;
   --wiki-border-light: #404244;
   --wiki-bg: #101418;
   --wiki-panel: #27292d;
   --wiki-text: #f8f9fa;
   --wiki-muted: #a2a9b1;
-  --wiki-link: #6e85d8;
-  --wiki-link-visited: #a679d2;
+  --wiki-link: #88a3e8;
   --wiki-icon: #c8ccd1;
   --wiki-hover: #27292d;
   --wiki-active: #404244;
-  --wiki-rule: #27292d;
   --wiki-input-border: #72777d;
   --wiki-error: #d97a63;
   --wiki-ph-a: #2e3136;
@@ -1014,14 +1028,10 @@
 }
 
 /* ---- compact header (< 1120px, Wikipedia's own header breakpoint) ---- */
-/* Vector 2022 measured at 1000/720/500px: padding drops to 8px 24px, the  */
-/* hamburger grows to a 44×44 touch target (flush-left −12px), the search  */
-/* box collapses to an icon-only button, and tapping it expands search     */
-/* across the whole bar.                                                   */
+/* Vector 2022 measured at 1000/720/500px: the hamburger grows to a 44×44  */
+/* touch target (flush-left −12px), the search box collapses to an         */
+/* icon-only button, and tapping it expands search across the whole bar.   */
 @media (max-width: 1119px) {
-  .wiki__top {
-    padding: 8px 24px;
-  }
   .wiki__menu {
     width: 44px;
     height: 44px;
@@ -1066,15 +1076,12 @@
     height: 44px;
     margin-left: 0;
   }
-  .wiki__clock {
-    margin-left: 12px;
-  }
   /* Expanded mobile search takes over the bar, as on Wikipedia. */
   .wiki--search-open .wiki__menu,
   .wiki--search-open .wiki__brand,
   .wiki--search-open .wiki__search-toggle,
   .wiki--search-open .wiki__appearance-toggle,
-  .wiki--search-open .wiki__clock {
+  .wiki--search-open .wiki__top-links {
     display: none;
   }
   .wiki--search-open .wiki__search {
@@ -1083,7 +1090,7 @@
 }
 
 /* ---- narrow screens: stack the nav above the article ---------------- */
-@media (max-width: 800px) {
+@media (max-width: 799px) {
   /* One column: the nav and the appearance panel stack above the article rather
      than docking beside it. Both rows collapse to nothing when closed, since
      neither element is rendered then. */
@@ -1092,9 +1099,15 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto 1fr;
   }
+  .wiki__side,
   .wiki__appearance {
-    border-left: 0;
+    position: static;
+    width: auto;
+    max-height: none;
     border-bottom: 1px solid var(--wiki-border-light);
+  }
+  .wiki__main {
+    padding: 14px clamp(16px, 4vw, 24px) 60px;
   }
   .wiki__appearance-inner {
     padding: 10px 12px 14px;
@@ -1113,23 +1126,14 @@
   .wiki__appearance-group {
     margin-bottom: 6px;
   }
-  /* Phone widths: drop the date, keep the ticking time. */
-  .wiki__clock-date {
-    display: none;
-  }
   .wiki__side {
-    border-right: 0;
-    border-bottom: 1px solid var(--wiki-border-light);
     padding: 8px 12px;
   }
   .wiki__nav {
     display: flex;
     flex-wrap: wrap;
     gap: 2px 4px;
-    margin-bottom: 8px;
-  }
-  .wiki__nav li + li {
-    border-top: 0;
+    margin-bottom: 0;
   }
   .wiki__nav-link {
     padding: 4px 10px;
@@ -1137,14 +1141,11 @@
     border-radius: 2px;
   }
   .wiki__nav-head,
-  .wiki__side-foot {
+  .wiki__side .wiki__toc-list {
     display: none;
   }
-  .wiki__toc {
-    float: none;
-    width: auto;
-    max-width: none;
-    margin-left: 0;
+  .wiki__toc-box {
+    display: block;
   }
   .wiki__figure {
     float: none;
@@ -1164,11 +1165,10 @@
 
 /* ---- phone widths: stop the header cluster from overflowing ---------- */
 /* The bar is a single non-wrapping flex row, and its parts have desktop     */
-/* metrics: a 140px fixed-width wordmark, two 44px touch targets and a       */
-/* nowrap clock. Together they exceed a 360px viewport and push the clock    */
-/* off the edge, so below 560px the brand becomes the flexible part (it is   */
-/* the only element that can lose width without losing a tap target) and the */
-/* fixed costs shrink around it.                                             */
+/* metrics: a 140px fixed-width wordmark, three 44px touch targets and four  */
+/* links. Together they exceed a 360px viewport, so below 560px the links    */
+/* keep only Resume (the first one) and the brand becomes the flexible part: */
+/* it is the only element that can lose width without losing a tap target.   */
 @media (max-width: 559px) {
   .wiki__top {
     padding: 8px 12px;
@@ -1193,23 +1193,15 @@
   .wiki__brand-tag {
     display: none;
   }
-  .wiki__clock {
+  .wiki__top-links {
     margin-left: 8px;
-    font-size: 12px;
   }
-}
-
-/* Narrowest phones: the ticking clock is the last thing worth the width. */
-@media (max-width: 379px) {
-  .wiki__clock {
+  .wiki__top-links a:not(:first-child) {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wiki * {
-    scroll-behavior: auto !important;
-  }
   .wiki__figure-zoom .wiki__figure-img,
   .wiki__figure-zoom .wiki__figure-ph {
     transition: none;
